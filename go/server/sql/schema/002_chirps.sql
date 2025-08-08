@@ -1,0 +1,15 @@
+-- +goose Up
+CREATE TABLE chirps (
+    ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    Created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    Updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    Body VARCHAR(140) NOT NULL,
+    User_id UUID NOT NULL,
+    CONSTRAINT fk_user_id
+    FOREIGN KEY (User_id)
+    REFERENCES users(ID)
+    ON DELETE CASCADE
+);
+
+-- +goose Down
+DROP TABLE chirps;
