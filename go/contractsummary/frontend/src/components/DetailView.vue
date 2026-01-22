@@ -32,7 +32,7 @@
 
         <div v-if="item.citation" class="citation-section">
           <h4>Source Citation</h4>
-          <div class="citation-box" @click="$emit('show-citation', item.citation)">
+          <div class="citation-box" @click="handleShowCitation">
             <div class="citation-page">Page {{ item.citation.page_number }}</div>
             <div class="citation-excerpt">"{{ item.citation.excerpt }}"</div>
             <button class="view-source-btn">View in Document →</button>
@@ -81,16 +81,22 @@
         <div class="pdf-header">
           <span>{{ currentDocument?.filename || 'Document' }}</span>
           <div class="page-nav">
-            <button @click="prevPage" :disabled="currentPage <= 1">←</button>
+            <button @click="pdfPrevPage" :disabled="currentPage <= 1">←</button>
             <span>Page {{ currentPage }} of {{ totalPages }}</span>
-            <button @click="nextPage" :disabled="currentPage >= totalPages">→</button>
+            <button @click="pdfNextPage" :disabled="currentPage >= totalPages">→</button>
           </div>
         </div>
         <div class="pdf-canvas-container">
-          <canvas ref="pdfCanvas"></canvas>
-          <div v-if="!pdfLoaded" class="pdf-placeholder">
-            <p>PDF viewer will load here</p>
-            <p class="pdf-note">PDF.js integration in Task 5</p>
+          <canvas ref="pdfCanvas" v-show="pdfLoaded && !pdfLoading"></canvas>
+          <div v-if="pdfLoading" class="pdf-placeholder">
+            <p>Loading PDF...</p>
+          </div>
+          <div v-else-if="pdfError" class="pdf-placeholder pdf-error">
+            <p>Failed to load PDF</p>
+            <p class="pdf-note">{{ pdfError }}</p>
+          </div>
+          <div v-else-if="!pdfLoaded && documents.length === 0" class="pdf-placeholder">
+            <p>No document uploaded</p>
           </div>
         </div>
       </div>
@@ -99,7 +105,8 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
+import { usePdfViewer } from '../composables/usePdfViewer.js'
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -114,10 +121,21 @@ const localStatus = ref(props.item.user_status || 'pending')
 const localOverride = ref(props.item.user_override || '')
 const localNotes = ref(props.item.user_notes || '')
 
-const currentPage = ref(1)
-const totalPages = ref(1)
 const pdfCanvas = ref(null)
 const pdfLoaded = ref(false)
+const pdfError = ref(null)
+
+// Initialize PDF viewer
+const {
+  loadPdf,
+  currentPage,
+  totalPages,
+  loading: pdfLoading,
+  error: pdfLoadError,
+  goToPage,
+  nextPage: pdfNextPage,
+  prevPage: pdfPrevPage
+} = usePdfViewer(pdfCanvas)
 
 const hasPrev = computed(() => props.currentIndex > 0)
 const hasNext = computed(() => props.currentIndex < props.totalItems - 1)
@@ -137,17 +155,45 @@ watch(() => props.item, (newItem) => {
   localNotes.value = newItem.user_notes || ''
 
   // Jump to citation page if available
-  if (newItem.citation?.page_number) {
-    currentPage.value = newItem.citation.page_number
+  if (newItem.citation?.page_number && pdfLoaded.value) {
+    goToPage(newItem.citation.page_number)
   }
 }, { immediate: true })
 
-// Update totalPages when document changes
-watch(() => props.documents, (docs) => {
-  if (docs && docs.length > 0) {
-    totalPages.value = docs[0].page_count || 1
+// Load PDF when document changes
+watch(() => props.documents, async (docs) => {
+  if (docs && docs.length > 0 && docs[0].id) {
+    pdfError.value = null
+    try {
+      await loadPdf(`/api/pdf/${docs[0].id}`)
+      pdfLoaded.value = true
+
+      // Jump to citation page after loading
+      if (props.item.citation?.page_number) {
+        goToPage(props.item.citation.page_number)
+      }
+    } catch (e) {
+      pdfError.value = e.message
+      pdfLoaded.value = false
+    }
   }
 }, { immediate: true })
+
+// Also load on mount if documents already exist
+onMounted(async () => {
+  if (props.documents.length > 0 && props.documents[0].id) {
+    try {
+      await loadPdf(`/api/pdf/${props.documents[0].id}`)
+      pdfLoaded.value = true
+
+      if (props.item.citation?.page_number) {
+        goToPage(props.item.citation.page_number)
+      }
+    } catch (e) {
+      pdfError.value = e.message
+    }
+  }
+})
 
 function saveReview() {
   emit('save', {
@@ -159,12 +205,11 @@ function saveReview() {
   })
 }
 
-function prevPage() {
-  if (currentPage.value > 1) currentPage.value--
-}
-
-function nextPage() {
-  if (currentPage.value < totalPages.value) currentPage.value++
+function handleShowCitation() {
+  if (props.item.citation?.page_number) {
+    goToPage(props.item.citation.page_number)
+  }
+  emit('show-citation', props.item.citation)
 }
 </script>
 
@@ -470,5 +515,14 @@ function nextPage() {
 .pdf-note {
   font-size: 12px;
   color: #888;
+}
+
+.pdf-error {
+  color: #dc3545;
+}
+
+.pdf-error .pdf-note {
+  color: #dc3545;
+  opacity: 0.8;
 }
 </style>
