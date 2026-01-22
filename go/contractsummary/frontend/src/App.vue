@@ -263,6 +263,22 @@ function startOver() {
   selectedItem.value = null
 }
 
+// Unsaved changes warning
+const hasUnsavedChanges = computed(() => {
+  if (!analysis.value) return false
+  // Check if any items have pending status with user notes (user started but didn't confirm)
+  return allItems.value.some(i =>
+    i.user_status === 'pending' && (i.user_notes || i.user_override)
+  )
+})
+
+function handleBeforeUnload(e) {
+  if (hasUnsavedChanges.value) {
+    e.preventDefault()
+    e.returnValue = ''
+  }
+}
+
 // Keyboard navigation for detail view
 function handleKeydown(e) {
   if (currentView.value !== 'detail') return
@@ -285,10 +301,12 @@ function handleKeydown(e) {
 
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown)
+  window.addEventListener('beforeunload', handleBeforeUnload)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('beforeunload', handleBeforeUnload)
 })
 </script>
 

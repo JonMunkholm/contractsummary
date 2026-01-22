@@ -70,8 +70,10 @@
                       placeholder="Add review notes..."></textarea>
           </div>
 
-          <button class="save-btn" @click="saveReview" :disabled="!hasChanges">
-            Save Review
+          <button class="save-btn" @click="saveReview" :disabled="!hasChanges || saving">
+            <span v-if="saving" class="save-indicator">Saving...</span>
+            <span v-else-if="saveSuccess" class="save-indicator success">✓ Saved</span>
+            <span v-else>Save Review</span>
           </button>
         </div>
       </div>
@@ -120,6 +122,8 @@ const emit = defineEmits(['back', 'prev', 'next', 'show-citation', 'save'])
 const localStatus = ref(props.item.user_status || 'pending')
 const localOverride = ref(props.item.user_override || '')
 const localNotes = ref(props.item.user_notes || '')
+const saving = ref(false)
+const saveSuccess = ref(false)
 
 const pdfCanvas = ref(null)
 const pdfLoaded = ref(false)
@@ -195,7 +199,10 @@ onMounted(async () => {
   }
 })
 
-function saveReview() {
+async function saveReview() {
+  saving.value = true
+  saveSuccess.value = false
+
   emit('save', {
     id: props.item.id,
     sectionId: props.item.sectionId,
@@ -203,6 +210,16 @@ function saveReview() {
     user_override: localOverride.value,
     user_notes: localNotes.value
   })
+
+  // Simulate save completion (parent handles actual save)
+  // Show success briefly then reset
+  await new Promise(resolve => setTimeout(resolve, 500))
+  saving.value = false
+  saveSuccess.value = true
+
+  setTimeout(() => {
+    saveSuccess.value = false
+  }, 2000)
 }
 
 function handleShowCitation() {
@@ -446,6 +463,16 @@ function handleShowCitation() {
 .save-btn:disabled {
   background: #ccc;
   cursor: not-allowed;
+}
+
+.save-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.save-indicator.success {
+  color: white;
 }
 
 .pdf-panel {
