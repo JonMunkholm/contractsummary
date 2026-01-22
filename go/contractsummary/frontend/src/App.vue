@@ -27,25 +27,42 @@
         {{ error }}
       </div>
 
-      <!-- Results: Table View -->
+      <!-- Results: Table or Detail View -->
       <template v-if="analysis">
-        <div class="view-header">
-          <h2>Analysis Results</h2>
-          <span class="results-count">
-            {{ confirmedCount }} of {{ totalItemCount }} items reviewed
-          </span>
-        </div>
+        <!-- Table View -->
+        <template v-if="currentView === 'table'">
+          <div class="view-header">
+            <h2>Analysis Results</h2>
+            <span class="results-count">
+              {{ confirmedCount }} of {{ totalItemCount }} items reviewed
+            </span>
+          </div>
 
-        <TableView
-          :analysis="analysis"
-          @select-item="selectItem"
+          <TableView
+            :analysis="analysis"
+            @select-item="selectItem"
+          />
+
+          <section class="action-section">
+            <button class="secondary-btn" @click="startOver">
+              Start New Analysis
+            </button>
+          </section>
+        </template>
+
+        <!-- Detail View -->
+        <DetailView
+          v-if="currentView === 'detail' && selectedItem"
+          :item="selectedItem"
+          :current-index="selectedIndex"
+          :total-items="allItems.length"
+          :documents="documents"
+          @back="currentView = 'table'"
+          @prev="navigateItem(-1)"
+          @next="navigateItem(1)"
+          @save="saveReview"
+          @show-citation="showCitation"
         />
-
-        <section class="action-section">
-          <button class="secondary-btn" @click="startOver">
-            Start New Analysis
-          </button>
-        </section>
       </template>
     </main>
   </div>
@@ -56,6 +73,7 @@ import { ref, computed } from 'vue'
 import FileUpload from './components/FileUpload.vue'
 import AnalysisProgress from './components/AnalysisProgress.vue'
 import TableView from './components/TableView.vue'
+import DetailView from './components/DetailView.vue'
 
 const documents = ref([])
 const analyzing = ref(false)
@@ -123,8 +141,60 @@ function selectItem(item) {
   selectedItem.value = item
   selectedIndex.value = allItems.value.findIndex(i => i.id === item.id)
   currentView.value = 'detail'
-  // Detail view will be added in Task 2
-  console.log('Selected item:', item.id)
+}
+
+function navigateItem(delta) {
+  const newIndex = selectedIndex.value + delta
+  if (newIndex >= 0 && newIndex < allItems.value.length) {
+    selectedIndex.value = newIndex
+    selectedItem.value = allItems.value[newIndex]
+  }
+}
+
+async function saveReview(reviewData) {
+  try {
+    const response = await fetch('/api/review/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        section_id: reviewData.sectionId,
+        item_id: reviewData.id,
+        user_status: reviewData.user_status,
+        user_override: reviewData.user_override,
+        user_notes: reviewData.user_notes
+      })
+    })
+
+    const result = await response.json()
+
+    if (result.success) {
+      // Update local state in analysis
+      for (const section of analysis.value.sections) {
+        for (const sItem of section.items) {
+          if (sItem.id === reviewData.id) {
+            sItem.user_status = reviewData.user_status
+            sItem.user_override = reviewData.user_override
+            sItem.user_notes = reviewData.user_notes
+          }
+        }
+      }
+      // Also update selectedItem
+      if (selectedItem.value && selectedItem.value.id === reviewData.id) {
+        selectedItem.value.user_status = reviewData.user_status
+        selectedItem.value.user_override = reviewData.user_override
+        selectedItem.value.user_notes = reviewData.user_notes
+      }
+    } else {
+      error.value = 'Failed to save review: ' + result.message
+    }
+  } catch (e) {
+    error.value = 'Failed to save review: ' + e.message
+  }
+}
+
+function showCitation(citation) {
+  // PDF.js will handle this in Task 5
+  console.log('Show citation:', citation)
 }
 
 function startOver() {
@@ -133,8 +203,6 @@ function startOver() {
   error.value = null
   currentView.value = 'table'
   selectedItem.value = null
-  // Note: This doesn't clear server-side state yet
-  // Would need a /api/clear endpoint for that
 }
 </script>
 
