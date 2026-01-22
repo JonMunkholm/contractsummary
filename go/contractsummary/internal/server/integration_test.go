@@ -545,3 +545,119 @@ func TestUpdateReviewEndpoint_ItemNotFound(t *testing.T) {
 		t.Errorf("expected status 404, got %d", w.Code)
 	}
 }
+
+func TestExportExcelEndpoint_NoAnalysis(t *testing.T) {
+	srv := New(":8080", nil)
+
+	req := httptest.NewRequest("GET", "/api/export/excel", nil)
+	w := httptest.NewRecorder()
+
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected status 400, got %d", w.Code)
+	}
+}
+
+func TestExportExcelEndpoint_Success(t *testing.T) {
+	srv := New(":8080", nil)
+
+	// Set up mock analysis
+	mockClient := &mockLLMClient{
+		response: &llm.AnalysisResponse{
+			Answer:     "Yes",
+			Confidence: "high",
+		},
+	}
+	srv.SetOrchestrator(analysis.New(mockClient))
+	srv.SetTemplate(createTestTemplate())
+
+	srv.AddDocument(agreement.Document{
+		ID:            "doc-1",
+		Filename:      "test.pdf",
+		ExtractedText: "Test content",
+	})
+
+	// Run analysis
+	analyzeReq := httptest.NewRequest("POST", "/api/analyze", nil)
+	analyzeW := httptest.NewRecorder()
+	srv.router.ServeHTTP(analyzeW, analyzeReq)
+
+	// Export Excel
+	req := httptest.NewRequest("GET", "/api/export/excel", nil)
+	w := httptest.NewRecorder()
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected status 200, got %d", w.Code)
+	}
+
+	contentType := w.Header().Get("Content-Type")
+	if contentType != "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" {
+		t.Errorf("unexpected content type: %s", contentType)
+	}
+
+	// Check for Excel magic bytes (PK for zip format)
+	body := w.Body.Bytes()
+	if len(body) < 2 || body[0] != 0x50 || body[1] != 0x4B {
+		t.Error("Response does not appear to be a valid Excel file")
+	}
+}
+
+func TestExportPDFEndpoint_NoAnalysis(t *testing.T) {
+	srv := New(":8080", nil)
+
+	req := httptest.NewRequest("GET", "/api/export/pdf", nil)
+	w := httptest.NewRecorder()
+
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected status 400, got %d", w.Code)
+	}
+}
+
+func TestExportPDFEndpoint_Success(t *testing.T) {
+	srv := New(":8080", nil)
+
+	// Set up mock analysis
+	mockClient := &mockLLMClient{
+		response: &llm.AnalysisResponse{
+			Answer:     "Yes",
+			Confidence: "high",
+		},
+	}
+	srv.SetOrchestrator(analysis.New(mockClient))
+	srv.SetTemplate(createTestTemplate())
+
+	srv.AddDocument(agreement.Document{
+		ID:            "doc-1",
+		Filename:      "test.pdf",
+		ExtractedText: "Test content",
+	})
+
+	// Run analysis
+	analyzeReq := httptest.NewRequest("POST", "/api/analyze", nil)
+	analyzeW := httptest.NewRecorder()
+	srv.router.ServeHTTP(analyzeW, analyzeReq)
+
+	// Export PDF
+	req := httptest.NewRequest("GET", "/api/export/pdf", nil)
+	w := httptest.NewRecorder()
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected status 200, got %d", w.Code)
+	}
+
+	contentType := w.Header().Get("Content-Type")
+	if contentType != "application/pdf" {
+		t.Errorf("unexpected content type: %s", contentType)
+	}
+
+	// Check for PDF magic bytes
+	body := w.Body.Bytes()
+	if len(body) < 4 || string(body[0:4]) != "%PDF" {
+		t.Error("Response does not appear to be a valid PDF file")
+	}
+}

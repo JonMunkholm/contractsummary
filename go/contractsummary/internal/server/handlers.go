@@ -10,6 +10,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jonmunkholm/contractsummary/internal/agreement"
+	"github.com/jonmunkholm/contractsummary/internal/export"
 	"github.com/jonmunkholm/contractsummary/internal/pdf"
 )
 
@@ -337,4 +338,56 @@ func (s *Server) handlePDF(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Disposition", fmt.Sprintf("inline; filename=\"%s\"", doc.Filename))
 	w.Header().Set("Content-Length", fmt.Sprintf("%d", len(doc.RawPDF)))
 	w.Write(doc.RawPDF)
+}
+
+// handleExportExcel exports analysis results as Excel file
+func (s *Server) handleExportExcel(w http.ResponseWriter, r *http.Request) {
+	s.mu.RLock()
+	analysis := s.analysis
+	docs := s.documents
+	s.mu.RUnlock()
+
+	if analysis == nil {
+		http.Error(w, "No analysis to export", http.StatusBadRequest)
+		return
+	}
+
+	exporter := export.NewExcelExporter()
+	data, err := exporter.Export(analysis, docs)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Export failed: %v", err), http.StatusInternalServerError)
+		return
+	}
+
+	filename := fmt.Sprintf("contract-analysis-%s.xlsx", time.Now().Format("2006-01-02"))
+	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", filename))
+	w.Header().Set("Content-Length", fmt.Sprintf("%d", len(data)))
+	w.Write(data)
+}
+
+// handleExportPDF exports analysis results as PDF report
+func (s *Server) handleExportPDF(w http.ResponseWriter, r *http.Request) {
+	s.mu.RLock()
+	analysis := s.analysis
+	docs := s.documents
+	s.mu.RUnlock()
+
+	if analysis == nil {
+		http.Error(w, "No analysis to export", http.StatusBadRequest)
+		return
+	}
+
+	exporter := export.NewPDFExporter()
+	data, err := exporter.Export(analysis, docs)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Export failed: %v", err), http.StatusInternalServerError)
+		return
+	}
+
+	filename := fmt.Sprintf("contract-analysis-%s.pdf", time.Now().Format("2006-01-02"))
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", filename))
+	w.Header().Set("Content-Length", fmt.Sprintf("%d", len(data)))
+	w.Write(data)
 }

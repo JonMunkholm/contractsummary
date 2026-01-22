@@ -85,6 +85,8 @@ func (s *Server) routes() {
 		r.Get("/status", s.handleStatus)
 		r.Get("/pdf/{docID}", s.handlePDF)
 		r.Post("/review/update", s.handleUpdateReview)
+		r.Get("/export/excel", s.handleExportExcel)
+		r.Get("/export/pdf", s.handleExportPDF)
 	})
 
 	// Serve frontend for all other routes
