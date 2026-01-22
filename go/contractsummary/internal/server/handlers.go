@@ -324,12 +324,12 @@ func (s *Server) handlePDF(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if doc == nil {
-		http.Error(w, "Document not found", http.StatusNotFound)
+		WriteNotFound(w, "Document not found", fmt.Sprintf("No document with ID: %s", docID))
 		return
 	}
 
 	if len(doc.RawPDF) == 0 {
-		http.Error(w, "PDF data not available", http.StatusNotFound)
+		WriteNotFound(w, "PDF data not available", "Document exists but has no PDF data")
 		return
 	}
 
@@ -348,14 +348,14 @@ func (s *Server) handleExportExcel(w http.ResponseWriter, r *http.Request) {
 	s.mu.RUnlock()
 
 	if analysis == nil {
-		http.Error(w, "No analysis to export", http.StatusBadRequest)
+		WriteBadRequest(w, "No analysis to export", "Run analysis before exporting")
 		return
 	}
 
 	exporter := export.NewExcelExporter()
 	data, err := exporter.Export(analysis, docs)
 	if err != nil {
-		http.Error(w, fmt.Sprintf("Export failed: %v", err), http.StatusInternalServerError)
+		WriteServiceError(w, "Excel export failed", err.Error())
 		return
 	}
 
@@ -374,14 +374,14 @@ func (s *Server) handleExportPDF(w http.ResponseWriter, r *http.Request) {
 	s.mu.RUnlock()
 
 	if analysis == nil {
-		http.Error(w, "No analysis to export", http.StatusBadRequest)
+		WriteBadRequest(w, "No analysis to export", "Run analysis before exporting")
 		return
 	}
 
 	exporter := export.NewPDFExporter()
 	data, err := exporter.Export(analysis, docs)
 	if err != nil {
-		http.Error(w, fmt.Sprintf("Export failed: %v", err), http.StatusInternalServerError)
+		WriteServiceError(w, "PDF export failed", err.Error())
 		return
 	}
 
