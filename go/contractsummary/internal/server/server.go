@@ -120,3 +120,13 @@ func (s *Server) ClearSession() {
 	s.documents = make([]agreement.Document, 0)
 	s.analysis = nil
 }
+
+// SetOrchestrator sets the analysis orchestrator (for testing)
+func (s *Server) SetOrchestrator(o *analysis.Orchestrator) {
+	s.orchestrator = o
+}
+
+// SetTemplate sets the analysis template (for testing)
+func (s *Server) SetTemplate(t *template.Template) {
+	s.template = t
+}
