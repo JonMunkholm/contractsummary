@@ -38,3 +38,18 @@ func TestAnalysisResponseStructure(t *testing.T) {
 		t.Errorf("expected page 5, got %d", resp.Citation.PageNumber)
 	}
 }
+
+func TestNewVertexClient(t *testing.T) {
+	client := NewVertexClient("test-api-key", "gemini-1.5-pro")
+
+	if client == nil {
+		t.Error("expected non-nil client")
+	}
+	if client.model != "gemini-1.5-pro" {
+		t.Errorf("expected model 'gemini-1.5-pro', got '%s'", client.model)
+	}
+}
+
+func TestVertexClientImplementsInterface(t *testing.T) {
+	var _ Client = (*VertexClient)(nil) // Compile-time check
+}
