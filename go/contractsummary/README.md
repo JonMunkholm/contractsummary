@@ -67,6 +67,7 @@ contractsummary/
 │   ├── agreement/           # Agreement, Document, Analysis types
 │   ├── analysis/            # Analysis orchestrator
 │   ├── config/              # Config loader
+│   ├── export/              # Excel and PDF export (excelize, gofpdf)
 │   ├── llm/                 # LLM client interface + Vertex AI impl
 │   ├── pdf/                 # PDF text extraction (pdfcpu)
 │   ├── server/              # HTTP server + embedded frontend
@@ -98,6 +99,8 @@ contractsummary/
 | PDF Viewing | PDF.js | In-browser PDF rendering |
 | HTTP Router | chi | Lightweight, idiomatic Go router |
 | LLM | Vertex AI (Gemini 1.5 Pro) | Long context window for contract analysis |
+| Excel Export | excelize | Native Go Excel file generation |
+| PDF Export | gofpdf | Native Go PDF report generation |
 
 ## Implementation Status
 
@@ -129,14 +132,14 @@ contractsummary/
 - [x] Keyboard navigation (Arrow keys, Escape)
 - [x] API endpoints: `/api/pdf/{docID}`, `/api/review/update`
 
-**Current capability:** Upload PDFs → analyze → review in table/detail views → view PDF citations → confirm/override with notes
+**Current capability:** Upload PDFs → analyze → review in table/detail views → view PDF citations → confirm/override with notes → export to Excel or PDF
 
-### Phase 4: Export
+### Phase 4: Export ✅
 
-- [ ] Excel generation with review results
-- [ ] PDF report generation
-- [ ] Export API endpoints
-- [ ] Frontend export controls
+- [x] Excel generation with excelize (Summary + Details sheets)
+- [x] PDF report generation with gofpdf
+- [x] Export API endpoints: `/api/export/excel`, `/api/export/pdf`
+- [x] Frontend export controls with blob download
 
 ### Phase 5: Polish & Testing
 
