@@ -364,3 +364,65 @@ startxref
 	t.Logf("Upload response: success=%v, message=%s, errors=%v, docs stored=%d",
 		resp.Success, resp.Message, resp.Errors, len(docs))
 }
+
+func TestPDFEndpoint_NotFound(t *testing.T) {
+	srv := New(":8080", nil)
+
+	req := httptest.NewRequest("GET", "/api/pdf/nonexistent", nil)
+	w := httptest.NewRecorder()
+
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusNotFound {
+		t.Errorf("expected status 404, got %d", w.Code)
+	}
+}
+
+func TestPDFEndpoint_Success(t *testing.T) {
+	srv := New(":8080", nil)
+
+	// Add a document with PDF data
+	pdfData := []byte("%PDF-1.4 test content")
+	srv.AddDocument(agreement.Document{
+		ID:       "doc-1",
+		Filename: "test.pdf",
+		RawPDF:   pdfData,
+	})
+
+	req := httptest.NewRequest("GET", "/api/pdf/doc-1", nil)
+	w := httptest.NewRecorder()
+
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected status 200, got %d", w.Code)
+	}
+
+	if w.Header().Get("Content-Type") != "application/pdf" {
+		t.Errorf("expected Content-Type 'application/pdf', got '%s'", w.Header().Get("Content-Type"))
+	}
+
+	if !bytes.Equal(w.Body.Bytes(), pdfData) {
+		t.Error("response body does not match PDF data")
+	}
+}
+
+func TestPDFEndpoint_NoPDFData(t *testing.T) {
+	srv := New(":8080", nil)
+
+	// Add a document without PDF data
+	srv.AddDocument(agreement.Document{
+		ID:       "doc-1",
+		Filename: "test.pdf",
+		RawPDF:   nil,
+	})
+
+	req := httptest.NewRequest("GET", "/api/pdf/doc-1", nil)
+	w := httptest.NewRecorder()
+
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusNotFound {
+		t.Errorf("expected status 404, got %d", w.Code)
+	}
+}

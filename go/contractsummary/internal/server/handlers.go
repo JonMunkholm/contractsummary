@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/jonmunkholm/contractsummary/internal/agreement"
 	"github.com/jonmunkholm/contractsummary/internal/pdf"
 )
@@ -234,4 +235,35 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	}
 
 	json.NewEncoder(w).Encode(resp)
+}
+
+// handlePDF serves the raw PDF for a given document ID
+func (s *Server) handlePDF(w http.ResponseWriter, r *http.Request) {
+	docID := chi.URLParam(r, "docID")
+
+	// Find document
+	docs := s.GetDocuments()
+	var doc *agreement.Document
+	for i := range docs {
+		if docs[i].ID == docID {
+			doc = &docs[i]
+			break
+		}
+	}
+
+	if doc == nil {
+		http.Error(w, "Document not found", http.StatusNotFound)
+		return
+	}
+
+	if len(doc.RawPDF) == 0 {
+		http.Error(w, "PDF data not available", http.StatusNotFound)
+		return
+	}
+
+	// Return the raw PDF for frontend PDF.js to render
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", fmt.Sprintf("inline; filename=\"%s\"", doc.Filename))
+	w.Header().Set("Content-Length", fmt.Sprintf("%d", len(doc.RawPDF)))
+	w.Write(doc.RawPDF)
 }
