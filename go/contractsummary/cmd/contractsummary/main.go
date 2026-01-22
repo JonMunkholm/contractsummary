@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -11,8 +12,19 @@ import (
 	"github.com/jonmunkholm/contractsummary/internal/server"
 )
 
+// Version is set at build time via -ldflags
+var Version = "dev"
+
 func main() {
-	fmt.Println("ContractSummary starting...")
+	versionFlag := flag.Bool("version", false, "Print version and exit")
+	flag.Parse()
+
+	if *versionFlag {
+		fmt.Printf("ContractSummary v%s\n", Version)
+		os.Exit(0)
+	}
+
+	fmt.Printf("ContractSummary v%s starting...\n", Version)
 
 	// Try to load config (optional at this stage)
 	cfg, err := config.Load("config.json")
