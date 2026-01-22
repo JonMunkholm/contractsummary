@@ -11,9 +11,27 @@
         <FileUpload @uploaded="handleUploaded" />
       </section>
 
-      <section v-if="documents.length > 0" class="action-section">
+      <section v-if="documents.length > 0 && !analysis" class="action-section">
         <button class="analyze-btn" @click="startAnalysis" :disabled="analyzing">
           {{ analyzing ? 'Analyzing...' : 'Analyze Contracts' }}
+        </button>
+      </section>
+
+      <AnalysisProgress
+        v-if="analyzing"
+        :analyzing="analyzing"
+        :message="progressMessage"
+      />
+
+      <div v-if="error" class="error-message">
+        {{ error }}
+      </div>
+
+      <AnalysisResults v-if="analysis" :analysis="analysis" />
+
+      <section v-if="analysis" class="action-section">
+        <button class="secondary-btn" @click="startOver">
+          Start New Analysis
         </button>
       </section>
     </main>
@@ -23,18 +41,54 @@
 <script setup>
 import { ref } from 'vue'
 import FileUpload from './components/FileUpload.vue'
+import AnalysisProgress from './components/AnalysisProgress.vue'
+import AnalysisResults from './components/AnalysisResults.vue'
 
 const documents = ref([])
 const analyzing = ref(false)
+const progressMessage = ref('')
+const analysis = ref(null)
+const error = ref(null)
 
 function handleUploaded(docs) {
   documents.value = docs
+  error.value = null
 }
 
-function startAnalysis() {
+async function startAnalysis() {
   analyzing.value = true
-  // TODO: Call analysis API
-  console.log('Starting analysis for', documents.value.length, 'documents')
+  progressMessage.value = 'Sending documents for analysis...'
+  error.value = null
+
+  try {
+    const response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    const result = await response.json()
+
+    if (result.success) {
+      analysis.value = result.analysis
+      progressMessage.value = 'Analysis complete!'
+    } else {
+      error.value = result.message
+    }
+  } catch (e) {
+    error.value = 'Analysis failed: ' + e.message
+  } finally {
+    analyzing.value = false
+  }
+}
+
+function startOver() {
+  documents.value = []
+  analysis.value = null
+  error.value = null
+  // Note: This doesn't clear server-side state yet
+  // Would need a /api/clear endpoint for that
 }
 </script>
 
@@ -108,5 +162,29 @@ h2 {
 .analyze-btn:disabled {
   background-color: #ccc;
   cursor: not-allowed;
+}
+
+.secondary-btn {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.secondary-btn:hover {
+  background-color: #5a6268;
+}
+
+.error-message {
+  color: #d32f2f;
+  background-color: #ffebee;
+  padding: 15px;
+  border-radius: 6px;
+  margin-top: 20px;
+  text-align: center;
 }
 </style>
