@@ -76,7 +76,10 @@ contractsummary/
 │   │   ├── components/
 │   │   │   ├── FileUpload.vue
 │   │   │   ├── AnalysisProgress.vue
-│   │   │   └── AnalysisResults.vue
+│   │   │   ├── TableView.vue      # Filterable results table
+│   │   │   └── DetailView.vue     # Item review with PDF viewer
+│   │   ├── composables/
+│   │   │   └── usePdfViewer.js    # PDF.js integration
 │   │   └── App.vue
 │   └── dist/                # Built frontend (copied to internal/server/)
 ├── templates/
@@ -92,6 +95,7 @@ contractsummary/
 | Backend | Go 1.22 | Single binary compilation, embed package |
 | Frontend | Vue 3 + Vite | Lightweight SPA, embedded in binary |
 | PDF Parsing | pdfcpu | Native Go PDF text extraction |
+| PDF Viewing | PDF.js | In-browser PDF rendering |
 | HTTP Router | chi | Lightweight, idiomatic Go router |
 | LLM | Vertex AI (Gemini 1.5 Pro) | Long context window for contract analysis |
 
@@ -115,24 +119,28 @@ contractsummary/
 - [x] Frontend progress indicator and results display
 - [x] End-to-end integration tests
 
-**Current capability:** Upload PDFs → extract text → analyze against ASC 606 template → view results with confidence levels and citations
+### Phase 3: Review Interface ✅
 
-### Phase 3: Review Interface
+- [x] TableView with filtering (status, confidence, section) and sorting
+- [x] DetailView with side-by-side PDF viewer and review controls
+- [x] PDF.js integration for in-browser document viewing
+- [x] Citation click-to-navigate to source page
+- [x] Confirm/Override status controls with notes field
+- [x] Keyboard navigation (Arrow keys, Escape)
+- [x] API endpoints: `/api/pdf/{docID}`, `/api/review/update`
 
-- [ ] Table View with sort/filter
-- [ ] Detail View (side-by-side PDF + checklist)
-- [ ] Citation linking
-- [ ] Status controls, notes, overrides
+**Current capability:** Upload PDFs → analyze → review in table/detail views → view PDF citations → confirm/override with notes
 
 ### Phase 4: Export
 
-- [ ] Excel generation (multi-tab)
+- [ ] Excel generation with review results
 - [ ] PDF report generation
-- [ ] Export dialog
+- [ ] Export API endpoints
+- [ ] Frontend export controls
 
 ### Phase 5: Polish & Testing
 
-- [ ] Error handling
+- [ ] Error handling improvements
 - [ ] Cross-platform builds
 - [ ] Documentation
 
