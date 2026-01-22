@@ -237,6 +237,77 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(resp)
 }
 
+// UpdateReviewRequest contains the data to update a review item
+type UpdateReviewRequest struct {
+	SectionID    string `json:"section_id"`
+	ItemID       string `json:"item_id"`
+	UserStatus   string `json:"user_status"`
+	UserOverride string `json:"user_override"`
+	UserNotes    string `json:"user_notes"`
+}
+
+// UpdateReviewResponse contains the result of updating a review
+type UpdateReviewResponse struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+}
+
+func (s *Server) handleUpdateReview(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	var req UpdateReviewRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(UpdateReviewResponse{
+			Success: false,
+			Message: "Invalid request body",
+		})
+		return
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.analysis == nil {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(UpdateReviewResponse{
+			Success: false,
+			Message: "No analysis to update",
+		})
+		return
+	}
+
+	// Find and update the item
+	found := false
+	for i := range s.analysis.Sections {
+		if s.analysis.Sections[i].ID == req.SectionID {
+			for j := range s.analysis.Sections[i].Items {
+				if s.analysis.Sections[i].Items[j].ID == req.ItemID {
+					s.analysis.Sections[i].Items[j].UserStatus = agreement.UserStatus(req.UserStatus)
+					s.analysis.Sections[i].Items[j].UserOverride = req.UserOverride
+					s.analysis.Sections[i].Items[j].UserNotes = req.UserNotes
+					found = true
+					break
+				}
+			}
+		}
+	}
+
+	if !found {
+		w.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(w).Encode(UpdateReviewResponse{
+			Success: false,
+			Message: "Item not found",
+		})
+		return
+	}
+
+	json.NewEncoder(w).Encode(UpdateReviewResponse{
+		Success: true,
+		Message: "Review updated",
+	})
+}
+
 // handlePDF serves the raw PDF for a given document ID
 func (s *Server) handlePDF(w http.ResponseWriter, r *http.Request) {
 	docID := chi.URLParam(r, "docID")

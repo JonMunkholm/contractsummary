@@ -7,6 +7,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/jonmunkholm/contractsummary/internal/agreement"
@@ -418,6 +419,124 @@ func TestPDFEndpoint_NoPDFData(t *testing.T) {
 	})
 
 	req := httptest.NewRequest("GET", "/api/pdf/doc-1", nil)
+	w := httptest.NewRecorder()
+
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusNotFound {
+		t.Errorf("expected status 404, got %d", w.Code)
+	}
+}
+
+func TestUpdateReviewEndpoint_NoAnalysis(t *testing.T) {
+	srv := New(":8080", nil)
+
+	body := `{"section_id": "test", "item_id": "test", "user_status": "confirmed"}`
+	req := httptest.NewRequest("POST", "/api/review/update", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected status 400, got %d", w.Code)
+	}
+
+	var resp UpdateReviewResponse
+	json.NewDecoder(w.Body).Decode(&resp)
+
+	if resp.Success {
+		t.Error("expected success=false")
+	}
+}
+
+func TestUpdateReviewEndpoint_Success(t *testing.T) {
+	srv := New(":8080", nil)
+
+	// Set up mock data with analysis
+	mockClient := &mockLLMClient{
+		response: &llm.AnalysisResponse{
+			Answer:     "Yes",
+			Confidence: "high",
+		},
+	}
+	srv.SetOrchestrator(analysis.New(mockClient))
+	srv.SetTemplate(createTestTemplate())
+
+	srv.AddDocument(agreement.Document{
+		ID:            "doc-1",
+		Filename:      "test.pdf",
+		ExtractedText: "Test content",
+	})
+
+	// Run analysis to create results
+	analyzeReq := httptest.NewRequest("POST", "/api/analyze", nil)
+	analyzeW := httptest.NewRecorder()
+	srv.router.ServeHTTP(analyzeW, analyzeReq)
+
+	if analyzeW.Code != http.StatusOK {
+		t.Fatalf("analyze failed: %d", analyzeW.Code)
+	}
+
+	// Now update a review item
+	updateBody := `{
+		"section_id": "test_section",
+		"item_id": "test_item_1",
+		"user_status": "confirmed",
+		"user_notes": "Verified manually"
+	}`
+
+	req := httptest.NewRequest("POST", "/api/review/update", strings.NewReader(updateBody))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+
+	srv.router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected status 200, got %d", w.Code)
+	}
+
+	var resp UpdateReviewResponse
+	json.NewDecoder(w.Body).Decode(&resp)
+
+	if !resp.Success {
+		t.Errorf("expected success=true, got message: %s", resp.Message)
+	}
+}
+
+func TestUpdateReviewEndpoint_ItemNotFound(t *testing.T) {
+	srv := New(":8080", nil)
+
+	// Set up mock data with analysis
+	mockClient := &mockLLMClient{
+		response: &llm.AnalysisResponse{
+			Answer:     "Yes",
+			Confidence: "high",
+		},
+	}
+	srv.SetOrchestrator(analysis.New(mockClient))
+	srv.SetTemplate(createTestTemplate())
+
+	srv.AddDocument(agreement.Document{
+		ID:            "doc-1",
+		Filename:      "test.pdf",
+		ExtractedText: "Test content",
+	})
+
+	// Run analysis
+	analyzeReq := httptest.NewRequest("POST", "/api/analyze", nil)
+	analyzeW := httptest.NewRecorder()
+	srv.router.ServeHTTP(analyzeW, analyzeReq)
+
+	// Try to update nonexistent item
+	updateBody := `{
+		"section_id": "nonexistent_section",
+		"item_id": "nonexistent_item",
+		"user_status": "confirmed"
+	}`
+
+	req := httptest.NewRequest("POST", "/api/review/update", strings.NewReader(updateBody))
+	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
 	srv.router.ServeHTTP(w, req)
