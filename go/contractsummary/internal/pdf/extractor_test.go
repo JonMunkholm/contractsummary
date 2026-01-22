@@ -24,3 +24,30 @@ func TestExtractionResultStructure(t *testing.T) {
 		t.Errorf("expected page number 1, got %d", result.Pages[0].Number)
 	}
 }
+
+func TestPdfcpuExtractor_InvalidPDF(t *testing.T) {
+	extractor := NewPdfcpuExtractor()
+
+	_, err := extractor.Extract([]byte("not a pdf"))
+	if err == nil {
+		t.Error("expected error for invalid PDF data")
+	}
+}
+
+func TestPdfcpuExtractor_EmptyInput(t *testing.T) {
+	extractor := NewPdfcpuExtractor()
+
+	_, err := extractor.Extract([]byte{})
+	if err == nil {
+		t.Error("expected error for empty input")
+	}
+}
+
+func TestPdfcpuExtractor_NilInput(t *testing.T) {
+	extractor := NewPdfcpuExtractor()
+
+	_, err := extractor.Extract(nil)
+	if err == nil {
+		t.Error("expected error for nil input")
+	}
+}
