@@ -41,6 +41,7 @@ func New(addr string) *Server {
 
 func (s *Server) routes() {
 	s.router.Get("/api/health", s.handleHealth)
+	s.router.Post("/api/upload", s.handleUpload)
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
