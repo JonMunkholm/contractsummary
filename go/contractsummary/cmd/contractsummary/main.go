@@ -37,7 +37,7 @@ func main() {
 	// Open browser
 	go openBrowser("http://localhost" + addr)
 
-	srv := server.New(addr)
+	srv := server.New(addr, cfg)
 	if err := srv.Start(); err != nil {
 		log.Fatalf("Server failed: %v", err)
 	}

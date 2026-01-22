@@ -9,7 +9,7 @@ import (
 )
 
 func TestHealthEndpoint(t *testing.T) {
-	srv := New(":8080")
+	srv := New(":8080", nil)
 
 	req := httptest.NewRequest("GET", "/api/health", nil)
 	w := httptest.NewRecorder()
@@ -22,7 +22,7 @@ func TestHealthEndpoint(t *testing.T) {
 }
 
 func TestUploadEndpoint(t *testing.T) {
-	srv := New(":8080")
+	srv := New(":8080", nil)
 
 	body := &bytes.Buffer{}
 	writer := multipart.NewWriter(body)
@@ -46,7 +46,7 @@ func TestUploadEndpoint(t *testing.T) {
 }
 
 func TestUploadEndpoint_NoFiles(t *testing.T) {
-	srv := New(":8080")
+	srv := New(":8080", nil)
 
 	req := httptest.NewRequest("POST", "/api/upload", nil)
 	w := httptest.NewRecorder()

@@ -1,10 +1,12 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/jonmunkholm/contractsummary/internal/agreement"
 	"github.com/jonmunkholm/contractsummary/internal/pdf"
@@ -53,7 +55,11 @@ func (s *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 	var documents []DocumentInfo
 	var errors []string
 
-	for i, fileHeader := range files {
+	// Get current document count for ID generation
+	existingDocs := s.GetDocuments()
+	docNum := len(existingDocs)
+
+	for _, fileHeader := range files {
 		file, err := fileHeader.Open()
 		if err != nil {
 			errors = append(errors, fmt.Sprintf("%s: failed to open", fileHeader.Filename))
@@ -73,8 +79,9 @@ func (s *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
+		docNum++
 		doc := agreement.Document{
-			ID:            fmt.Sprintf("doc-%d", i+1),
+			ID:            fmt.Sprintf("doc-%d", docNum),
 			Filename:      fileHeader.Filename,
 			Type:          agreement.DocTypeOther,
 			ExtractedText: result.Text,
@@ -82,7 +89,8 @@ func (s *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 			RawPDF:        data,
 		}
 
-		_ = doc
+		// Store document in server's in-memory store
+		s.AddDocument(doc)
 
 		documents = append(documents, DocumentInfo{
 			ID:         doc.ID,
@@ -105,4 +113,125 @@ func (s *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 		Documents: documents,
 		Errors:    errors,
 	})
+}
+
+// AnalyzeResponse contains the response from analysis
+type AnalyzeResponse struct {
+	Success  bool                      `json:"success"`
+	Message  string                    `json:"message"`
+	Analysis *agreement.AnalysisResult `json:"analysis,omitempty"`
+}
+
+func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	// Check if orchestrator is available
+	if s.orchestrator == nil {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		json.NewEncoder(w).Encode(AnalyzeResponse{
+			Success: false,
+			Message: "Analysis not available - no API key configured",
+		})
+		return
+	}
+
+	// Check if template is loaded
+	if s.template == nil {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		json.NewEncoder(w).Encode(AnalyzeResponse{
+			Success: false,
+			Message: "Analysis not available - no template loaded",
+		})
+		return
+	}
+
+	// Get uploaded documents
+	docs := s.GetDocuments()
+	if len(docs) == 0 {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(AnalyzeResponse{
+			Success: false,
+			Message: "No documents uploaded - please upload PDFs first",
+		})
+		return
+	}
+
+	// Create agreement from documents
+	agr := &agreement.Agreement{
+		ID:        fmt.Sprintf("agreement-%d", time.Now().Unix()),
+		Name:      "Contract Analysis",
+		CreatedAt: time.Now(),
+		Status:    agreement.StatusProcessing,
+		Documents: docs,
+	}
+
+	// Run analysis with timeout
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Minute)
+	defer cancel()
+
+	result, err := s.orchestrator.Analyze(ctx, agr, s.template, nil)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(AnalyzeResponse{
+			Success: false,
+			Message: fmt.Sprintf("Analysis failed: %v", err),
+		})
+		return
+	}
+
+	// Store analysis result
+	s.mu.Lock()
+	s.analysis = result
+	s.mu.Unlock()
+
+	json.NewEncoder(w).Encode(AnalyzeResponse{
+		Success:  true,
+		Message:  "Analysis complete",
+		Analysis: result,
+	})
+}
+
+// StatusResponse contains the current session status
+type StatusResponse struct {
+	DocumentCount  int                       `json:"document_count"`
+	Documents      []DocumentInfo            `json:"documents"`
+	HasAnalysis    bool                      `json:"has_analysis"`
+	Analysis       *agreement.AnalysisResult `json:"analysis,omitempty"`
+	TemplateLoaded bool                      `json:"template_loaded"`
+	TemplateName   string                    `json:"template_name,omitempty"`
+	APIConfigured  bool                      `json:"api_configured"`
+}
+
+func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	docs := s.GetDocuments()
+	docInfos := make([]DocumentInfo, len(docs))
+	for i, doc := range docs {
+		docInfos[i] = DocumentInfo{
+			ID:         doc.ID,
+			Filename:   doc.Filename,
+			PageCount:  doc.PageCount,
+			TextLength: len(doc.ExtractedText),
+		}
+	}
+
+	s.mu.RLock()
+	analysis := s.analysis
+	s.mu.RUnlock()
+
+	resp := StatusResponse{
+		DocumentCount:  len(docs),
+		Documents:      docInfos,
+		HasAnalysis:    analysis != nil,
+		Analysis:       analysis,
+		TemplateLoaded: s.template != nil,
+		APIConfigured:  s.orchestrator != nil,
+	}
+
+	if s.template != nil {
+		resp.TemplateName = s.template.Name
+	}
+
+	json.NewEncoder(w).Encode(resp)
 }
