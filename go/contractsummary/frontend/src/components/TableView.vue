@@ -28,6 +28,14 @@
           </option>
         </select>
       </div>
+      <div class="export-group">
+        <button class="export-btn" @click="$emit('export', 'excel')">
+          Export Excel
+        </button>
+        <button class="export-btn pdf" @click="$emit('export', 'pdf')">
+          Export PDF
+        </button>
+      </div>
     </div>
 
     <table class="results-table">
@@ -81,7 +89,7 @@ const props = defineProps({
   analysis: { type: Object, required: true }
 })
 
-defineEmits(['select-item'])
+defineEmits(['select-item', 'export'])
 
 const filterStatus = ref('')
 const filterConfidence = ref('')
@@ -268,5 +276,33 @@ function truncate(text, length) {
   border-radius: 4px;
   font-size: 13px;
   color: #666;
+}
+
+.export-group {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.export-btn {
+  padding: 8px 16px;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.export-btn:hover {
+  background: #218838;
+}
+
+.export-btn.pdf {
+  background: #dc3545;
+}
+
+.export-btn.pdf:hover {
+  background: #c82333;
 }
 </style>

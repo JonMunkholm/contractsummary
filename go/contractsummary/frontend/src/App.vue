@@ -41,6 +41,7 @@
           <TableView
             :analysis="analysis"
             @select-item="selectItem"
+            @export="handleExport"
           />
 
           <section class="action-section">
@@ -195,6 +196,29 @@ async function saveReview(reviewData) {
 function showCitation(citation) {
   // PDF.js will handle this in Task 5
   console.log('Show citation:', citation)
+}
+
+async function handleExport(format) {
+  try {
+    const endpoint = format === 'excel' ? '/api/export/excel' : '/api/export/pdf'
+    const response = await fetch(endpoint)
+
+    if (!response.ok) {
+      throw new Error('Export failed')
+    }
+
+    const blob = await response.blob()
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `contract-analysis.${format === 'excel' ? 'xlsx' : 'pdf'}`
+    document.body.appendChild(a)
+    a.click()
+    window.URL.revokeObjectURL(url)
+    document.body.removeChild(a)
+  } catch (e) {
+    error.value = 'Export failed: ' + e.message
+  }
 }
 
 function startOver() {
