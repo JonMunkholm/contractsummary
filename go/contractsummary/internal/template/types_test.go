@@ -39,3 +39,24 @@ func TestTemplateStructure(t *testing.T) {
 		t.Error("expected Required to be true")
 	}
 }
+
+func TestLoadTemplate(t *testing.T) {
+	tmpl, err := Load("testdata/valid_template.json")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if tmpl.Name != "Test Template" {
+		t.Errorf("expected Name 'Test Template', got '%s'", tmpl.Name)
+	}
+	if len(tmpl.Sections) != 1 {
+		t.Errorf("expected 1 section, got %d", len(tmpl.Sections))
+	}
+}
+
+func TestLoadTemplateNotFound(t *testing.T) {
+	_, err := Load("nonexistent.json")
+	if err == nil {
+		t.Error("expected error for nonexistent file")
+	}
+}
