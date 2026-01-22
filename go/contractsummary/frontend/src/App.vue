@@ -6,7 +6,7 @@
     </header>
 
     <main>
-      <section class="upload-section">
+      <section v-if="!analysis" class="upload-section">
         <h2>Upload Contract Documents</h2>
         <FileUpload @uploaded="handleUploaded" />
       </section>
@@ -69,7 +69,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import FileUpload from './components/FileUpload.vue'
 import AnalysisProgress from './components/AnalysisProgress.vue'
 import TableView from './components/TableView.vue'
@@ -204,6 +204,34 @@ function startOver() {
   currentView.value = 'table'
   selectedItem.value = null
 }
+
+// Keyboard navigation for detail view
+function handleKeydown(e) {
+  if (currentView.value !== 'detail') return
+
+  // Ignore if user is typing in a form field
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
+
+  switch (e.key) {
+    case 'ArrowLeft':
+      navigateItem(-1)
+      break
+    case 'ArrowRight':
+      navigateItem(1)
+      break
+    case 'Escape':
+      currentView.value = 'table'
+      break
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+})
 </script>
 
 <style>
