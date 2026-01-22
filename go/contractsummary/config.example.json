@@ -1,0 +1,6 @@
+{
+  "api_key": "YOUR_VERTEX_AI_API_KEY",
+  "default_template": "revenue-asc606",
+  "output_folder": "./exports",
+  "model": "gemini-1.5-pro"
+}

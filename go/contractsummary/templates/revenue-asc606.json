@@ -1,0 +1,151 @@
+{
+  "name": "Revenue Recognition (ASC 606)",
+  "description": "SaaS/MSA contract analysis for revenue accounting",
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "contract_identification",
+      "title": "1. Contract Identification (ASC 606-10-25-1)",
+      "items": [
+        {
+          "id": "approval_commitment",
+          "prompt": "Is there approval and commitment from all parties? Look for signature blocks and execution dates.",
+          "guidance": "Check for signature pages, countersignatures, and effective date clauses",
+          "output_type": "yes_no_na",
+          "required": true
+        },
+        {
+          "id": "party_rights",
+          "prompt": "Are each party's rights regarding goods/services clearly identified?",
+          "guidance": "Look for sections defining deliverables, scope of services, and party obligations",
+          "output_type": "yes_no_na",
+          "required": true
+        },
+        {
+          "id": "payment_terms",
+          "prompt": "What are the payment terms? Extract due dates, frequency, and accepted methods.",
+          "guidance": "Look for payment sections, invoicing terms, Net 30/60/90 references",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "commercial_substance",
+          "prompt": "Does the contract have commercial substance (risk, timing, or amount of cash flows expected to change)?",
+          "guidance": "Consider if the arrangement is expected to result in actual business activity",
+          "output_type": "yes_no_na",
+          "required": true
+        },
+        {
+          "id": "collectibility",
+          "prompt": "Is collectibility probable? What evidence exists regarding the customer's ability and intent to pay?",
+          "guidance": "Look for credit terms, payment history references, or financial condition indicators",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "contract_term",
+          "prompt": "What is the contract term? Extract start date, end date, and duration.",
+          "guidance": "Look for term/duration sections, effective dates, and expiration provisions",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "auto_renewal",
+          "prompt": "Are there auto-renewal provisions? If so, what are the terms?",
+          "guidance": "Look for automatic renewal clauses, evergreen provisions, notice requirements",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "performance_obligations",
+      "title": "2. Performance Obligation Identification (ASC 606-10-25-14)",
+      "items": [
+        {
+          "id": "distinct_goods_services",
+          "prompt": "List all distinct goods and services promised in the contract.",
+          "guidance": "Identify software licenses, services, support, training, implementation, hosting",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "software_license",
+          "prompt": "Is there a software license? If so, is it on-premise, SaaS/hosted, perpetual, or term-based?",
+          "guidance": "Distinguish between on-premise licenses (ASC 606) and hosted SaaS (service)",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "implementation_services",
+          "prompt": "Are implementation or setup services included? Are they distinct from other deliverables?",
+          "guidance": "Consider if customer can benefit from services independently or with readily available resources",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "support_maintenance",
+          "prompt": "Is maintenance and support (PCS) included? What does it cover and for how long?",
+          "guidance": "Look for support levels, SLAs, update/upgrade provisions, help desk terms",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "professional_services",
+          "prompt": "Are professional services (consulting, training, customization) included?",
+          "guidance": "Identify any time-and-materials or fixed-fee service components",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "series_guidance",
+          "prompt": "Do any services qualify as a series of distinct goods/services that are substantially the same with the same pattern of transfer?",
+          "guidance": "Consider recurring services like monthly hosting or support",
+          "output_type": "yes_no_na",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "transaction_price",
+      "title": "3. Transaction Price Determination (ASC 606-10-32-2)",
+      "items": [
+        {
+          "id": "fixed_consideration",
+          "prompt": "What is the fixed consideration (base fees, flat rates)? Extract all fixed amounts.",
+          "guidance": "Look for subscription fees, license fees, one-time charges",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "variable_consideration",
+          "prompt": "Is there variable consideration? Identify all forms: volume discounts, usage-based fees, performance bonuses, SLA credits, rebates.",
+          "guidance": "Look for per-unit pricing, tiered pricing, usage metrics, penalty clauses",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "variable_constraint",
+          "prompt": "For any variable consideration, is it highly probable that a significant revenue reversal will not occur?",
+          "guidance": "Consider estimation uncertainty and factors affecting variability",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "financing_component",
+          "prompt": "Is there a significant financing component? Are payment terms greater than one year from performance?",
+          "guidance": "Look for extended payment terms, prepayment discounts, or deferred payment arrangements",
+          "output_type": "yes_no_na",
+          "required": true
+        },
+        {
+          "id": "noncash_consideration",
+          "prompt": "Is there any non-cash consideration (barter, equity, etc.)?",
+          "guidance": "Look for exchange arrangements or equity-based payments",
+          "output_type": "yes_no_na",
+          "required": false
+        }
+      ]
+    }
+  ]
+}
