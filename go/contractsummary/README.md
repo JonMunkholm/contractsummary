@@ -141,11 +141,18 @@ contractsummary/
 - [x] Export API endpoints: `/api/export/excel`, `/api/export/pdf`
 - [x] Frontend export controls with blob download
 
-### Phase 5: Polish & Testing
+### Phase 5: Polish & Testing ✅
 
-- [ ] Error handling improvements
-- [ ] Cross-platform builds
-- [ ] Documentation
+- [x] Structured API error handling with retry support
+- [x] Frontend ErrorMessage component with dismiss/retry
+- [x] Loading states and unsaved changes warning
+- [x] Cross-platform build script (Linux, macOS, Windows)
+- [x] Version flag (`-version`)
+- [x] User documentation (docs/USER_GUIDE.md)
+- [x] Template documentation (docs/TEMPLATE_GUIDE.md)
+- [x] Smoke test script
+
+**MVP Complete!** Production-ready for distribution.
 
 ## Templates
 
