@@ -27,28 +27,64 @@
         {{ error }}
       </div>
 
-      <AnalysisResults v-if="analysis" :analysis="analysis" />
+      <!-- Results: Table View -->
+      <template v-if="analysis">
+        <div class="view-header">
+          <h2>Analysis Results</h2>
+          <span class="results-count">
+            {{ confirmedCount }} of {{ totalItemCount }} items reviewed
+          </span>
+        </div>
 
-      <section v-if="analysis" class="action-section">
-        <button class="secondary-btn" @click="startOver">
-          Start New Analysis
-        </button>
-      </section>
+        <TableView
+          :analysis="analysis"
+          @select-item="selectItem"
+        />
+
+        <section class="action-section">
+          <button class="secondary-btn" @click="startOver">
+            Start New Analysis
+          </button>
+        </section>
+      </template>
     </main>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import FileUpload from './components/FileUpload.vue'
 import AnalysisProgress from './components/AnalysisProgress.vue'
-import AnalysisResults from './components/AnalysisResults.vue'
+import TableView from './components/TableView.vue'
 
 const documents = ref([])
 const analyzing = ref(false)
 const progressMessage = ref('')
 const analysis = ref(null)
 const error = ref(null)
+const currentView = ref('table')
+const selectedItem = ref(null)
+const selectedIndex = ref(0)
+
+const allItems = computed(() => {
+  if (!analysis.value) return []
+  const items = []
+  for (const section of analysis.value.sections) {
+    for (const item of section.items) {
+      items.push({
+        ...item,
+        sectionId: section.id,
+        sectionTitle: section.title
+      })
+    }
+  }
+  return items
+})
+
+const totalItemCount = computed(() => allItems.value.length)
+const confirmedCount = computed(() =>
+  allItems.value.filter(i => i.user_status === 'confirmed' || i.user_status === 'overridden').length
+)
 
 function handleUploaded(docs) {
   documents.value = docs
@@ -83,10 +119,20 @@ async function startAnalysis() {
   }
 }
 
+function selectItem(item) {
+  selectedItem.value = item
+  selectedIndex.value = allItems.value.findIndex(i => i.id === item.id)
+  currentView.value = 'detail'
+  // Detail view will be added in Task 2
+  console.log('Selected item:', item.id)
+}
+
 function startOver() {
   documents.value = []
   analysis.value = null
   error.value = null
+  currentView.value = 'table'
+  selectedItem.value = null
   // Note: This doesn't clear server-side state yet
   // Would need a /api/clear endpoint for that
 }
@@ -106,7 +152,7 @@ body {
 }
 
 .app {
-  max-width: 900px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
 }
@@ -186,5 +232,21 @@ h2 {
   border-radius: 6px;
   margin-top: 20px;
   text-align: center;
+}
+
+.view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.view-header h2 {
+  margin-bottom: 0;
+}
+
+.results-count {
+  font-size: 14px;
+  color: #666;
 }
 </style>
