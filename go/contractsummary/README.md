@@ -65,14 +65,18 @@ contractsummary/
 │   └── main.go
 ├── internal/
 │   ├── agreement/           # Agreement, Document, Analysis types
+│   ├── analysis/            # Analysis orchestrator
 │   ├── config/              # Config loader
+│   ├── llm/                 # LLM client interface + Vertex AI impl
 │   ├── pdf/                 # PDF text extraction (pdfcpu)
 │   ├── server/              # HTTP server + embedded frontend
 │   └── template/            # Template loader
 ├── frontend/                # Vue 3 + Vite
 │   ├── src/
 │   │   ├── components/
-│   │   │   └── FileUpload.vue
+│   │   │   ├── FileUpload.vue
+│   │   │   ├── AnalysisProgress.vue
+│   │   │   └── AnalysisResults.vue
 │   │   └── App.vue
 │   └── dist/                # Built frontend (copied to internal/server/)
 ├── templates/
@@ -102,14 +106,16 @@ contractsummary/
 - [x] Vue frontend with drag-and-drop upload
 - [x] Single binary with embedded frontend
 
-**Current capability:** Upload PDFs, extract text, view in browser
+### Phase 2: LLM Integration & Analysis ✅
 
-### Phase 2: LLM Integration & Analysis (Next)
+- [x] LLM client interface with provider abstraction
+- [x] Vertex AI (Gemini 1.5 Pro) implementation
+- [x] Analysis orchestrator with progress callbacks
+- [x] API endpoints: `/api/analyze`, `/api/status`
+- [x] Frontend progress indicator and results display
+- [x] End-to-end integration tests
 
-- [ ] Vertex AI client with authentication
-- [ ] Prompt engineering for extraction
-- [ ] Template processing and analysis orchestration
-- [ ] Progress indicators
+**Current capability:** Upload PDFs → extract text → analyze against ASC 606 template → view results with confidence levels and citations
 
 ### Phase 3: Review Interface
 
