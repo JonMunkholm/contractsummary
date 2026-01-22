@@ -23,9 +23,11 @@
         :message="progressMessage"
       />
 
-      <div v-if="error" class="error-message">
-        {{ error }}
-      </div>
+      <ErrorMessage
+        :error="error"
+        @dismiss="error = null"
+        @retry="retryLastAction"
+      />
 
       <!-- Results: Table or Detail View -->
       <template v-if="analysis">
@@ -75,12 +77,14 @@ import FileUpload from './components/FileUpload.vue'
 import AnalysisProgress from './components/AnalysisProgress.vue'
 import TableView from './components/TableView.vue'
 import DetailView from './components/DetailView.vue'
+import ErrorMessage from './components/ErrorMessage.vue'
 
 const documents = ref([])
 const analyzing = ref(false)
 const progressMessage = ref('')
 const analysis = ref(null)
 const error = ref(null)
+const lastAction = ref(null)
 const currentView = ref('table')
 const selectedItem = ref(null)
 const selectedIndex = ref(0)
@@ -114,6 +118,7 @@ async function startAnalysis() {
   analyzing.value = true
   progressMessage.value = 'Sending documents for analysis...'
   error.value = null
+  lastAction.value = 'analyze'
 
   try {
     const response = await fetch('/api/analyze', {
@@ -128,11 +133,21 @@ async function startAnalysis() {
     if (result.success) {
       analysis.value = result.analysis
       progressMessage.value = 'Analysis complete!'
+      lastAction.value = null
     } else {
-      error.value = result.message
+      error.value = {
+        title: 'Analysis Failed',
+        message: result.message,
+        retryable: true
+      }
     }
   } catch (e) {
-    error.value = 'Analysis failed: ' + e.message
+    error.value = {
+      title: 'Connection Error',
+      message: 'Could not connect to analysis service',
+      details: e.message,
+      retryable: true
+    }
   } finally {
     analyzing.value = false
   }
@@ -186,10 +201,18 @@ async function saveReview(reviewData) {
         selectedItem.value.user_notes = reviewData.user_notes
       }
     } else {
-      error.value = 'Failed to save review: ' + result.message
+      error.value = {
+        title: 'Save Failed',
+        message: 'Could not save your review',
+        details: result.message
+      }
     }
   } catch (e) {
-    error.value = 'Failed to save review: ' + e.message
+    error.value = {
+      title: 'Connection Error',
+      message: 'Could not save review to server',
+      details: e.message
+    }
   }
 }
 
@@ -217,7 +240,18 @@ async function handleExport(format) {
     window.URL.revokeObjectURL(url)
     document.body.removeChild(a)
   } catch (e) {
-    error.value = 'Export failed: ' + e.message
+    error.value = {
+      title: 'Export Failed',
+      message: 'Could not generate export file',
+      details: e.message
+    }
+  }
+}
+
+function retryLastAction() {
+  error.value = null
+  if (lastAction.value === 'analyze') {
+    startAnalysis()
   }
 }
 
