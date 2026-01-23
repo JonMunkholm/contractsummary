@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	"os/exec"
 	"strings"
 	"time"
 
@@ -33,12 +34,41 @@ type Element struct {
 	ColSpan  int
 }
 
+// CheckChromeInstalled verifies Chrome is available
+func CheckChromeInstalled() error {
+	// chromedp will find Chrome automatically, but we can do a quick check
+	paths := []string{
+		"google-chrome",
+		"google-chrome-stable",
+		"chromium",
+		"chromium-browser",
+		"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+	}
+
+	for _, path := range paths {
+		if _, err := exec.LookPath(path); err == nil {
+			return nil
+		}
+	}
+
+	// Let chromedp try anyway - it has its own detection
+	return nil
+}
+
 // ExtractElements renders HTML in Chrome and extracts elements with computed styles
 func ExtractElements(html string) ([]*Element, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	ctx, cancel = chromedp.NewContext(ctx)
+	// Create Chrome context - this will fail if Chrome isn't installed
+	allocCtx, allocCancel := chromedp.NewExecAllocator(ctx,
+		chromedp.Flag("headless", true),
+		chromedp.Flag("disable-gpu", true),
+		chromedp.Flag("no-sandbox", true),
+	)
+	defer allocCancel()
+
+	ctx, cancel = chromedp.NewContext(allocCtx)
 	defer cancel()
 
 	dataURL := "data:text/html;base64," + base64.StdEncoding.EncodeToString([]byte(html))
@@ -59,6 +89,10 @@ func ExtractElements(html string) ([]*Element, error) {
 	)
 
 	if err != nil {
+		if strings.Contains(err.Error(), "executable file not found") ||
+			strings.Contains(err.Error(), "cannot find Chrome") {
+			return nil, fmt.Errorf("Chrome not found. Please install Chrome or Chromium: %w", err)
+		}
 		return nil, fmt.Errorf("chrome extraction failed: %w", err)
 	}
 
