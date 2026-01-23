@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
 	"os/exec"
 	"runtime"
 
@@ -48,11 +49,15 @@ func main() {
 	})
 
 	// Open browser
-	url := "http://localhost:8080"
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	url := "http://localhost:" + port
 	fmt.Printf("Starting server at %s\n", url)
 	go openBrowser(url)
 
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	log.Fatal(http.ListenAndServe(":"+port, nil))
 }
 
 func handleConvert(w http.ResponseWriter, r *http.Request) {
