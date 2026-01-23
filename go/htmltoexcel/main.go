@@ -3,11 +3,14 @@ package main
 import (
 	"embed"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
 	"os/exec"
 	"runtime"
+
+	"github.com/jonmunkholm/htmltoexcel/converter"
 )
 
 //go:embed static/*
@@ -36,6 +39,9 @@ func main() {
 		w.Write(data)
 	})
 
+	// Convert endpoint
+	http.HandleFunc("/convert", handleConvert)
+
 	// Health check
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
@@ -47,6 +53,47 @@ func main() {
 	go openBrowser(url)
 
 	log.Fatal(http.ListenAndServe(":8080", nil))
+}
+
+func handleConvert(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Read HTML from request body
+	html, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "Failed to read request body", http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	if len(html) == 0 {
+		http.Error(w, "Empty HTML input", http.StatusBadRequest)
+		return
+	}
+
+	// Extract elements from HTML using Chrome
+	elements, err := converter.ExtractElements(string(html))
+	if err != nil {
+		log.Printf("Extraction error: %v", err)
+		http.Error(w, "Failed to process HTML: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	// Generate Excel
+	excelData, err := converter.GenerateExcel(elements)
+	if err != nil {
+		log.Printf("Excel generation error: %v", err)
+		http.Error(w, "Failed to generate Excel: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	// Send response
+	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	w.Header().Set("Content-Disposition", "attachment; filename=output.xlsx")
+	w.Write(excelData)
 }
 
 func openBrowser(url string) {
