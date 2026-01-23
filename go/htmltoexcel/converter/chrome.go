@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/chromedp/cdproto/cdp"
+	"github.com/chromedp/cdproto/css"
 	"github.com/chromedp/cdproto/dom"
 	"github.com/chromedp/chromedp"
 )
@@ -109,7 +110,7 @@ func extractNode(ctx context.Context, nodeID cdp.NodeID) ([]*Element, error) {
 		}
 
 		// Get computed styles
-		styles, err := dom.GetComputedStyleForNode(nodeID).Do(ctx)
+		styles, err := css.GetComputedStyleForNode(nodeID).Do(ctx)
 		if err == nil {
 			for _, s := range styles {
 				el.Styles[s.Name] = s.Value
