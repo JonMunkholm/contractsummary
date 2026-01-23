@@ -6,6 +6,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -48,16 +49,25 @@ func main() {
 		w.Write([]byte("ok"))
 	})
 
-	// Open browser
+	// Find available port
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "8080"
+		port = findAvailablePort()
 	}
+
 	url := "http://localhost:" + port
 	fmt.Printf("Starting server at %s\n", url)
+
+	// Start server in goroutine
+	listener, err := net.Listen("tcp", ":"+port)
+	if err != nil {
+		log.Fatal("Failed to start server: ", err)
+	}
+
+	// Open browser after server is ready
 	go openBrowser(url)
 
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	log.Fatal(http.Serve(listener, nil))
 }
 
 func handleConvert(w http.ResponseWriter, r *http.Request) {
@@ -114,4 +124,23 @@ func openBrowser(url string) {
 	if cmd != nil {
 		cmd.Start()
 	}
+}
+
+func findAvailablePort() string {
+	ports := []string{"8080", "3000", "8000", "9000", "5000"}
+	for _, port := range ports {
+		listener, err := net.Listen("tcp", ":"+port)
+		if err == nil {
+			listener.Close()
+			return port
+		}
+	}
+	// Fallback: let OS pick a port
+	listener, err := net.Listen("tcp", ":0")
+	if err != nil {
+		return "8080" // Last resort
+	}
+	port := fmt.Sprintf("%d", listener.Addr().(*net.TCPAddr).Port)
+	listener.Close()
+	return port
 }

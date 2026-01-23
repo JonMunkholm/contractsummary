@@ -1,0 +1,17 @@
+# Binaries
+htmltoexcel
+HTMLtoExcel-*
+HTMLtoExcel.exe
+*.exe
+
+# IDE/Editor
+.idea/
+.vscode/
+*.swp
+
+# Test output
+.playwright-mcp/
+
+# Desktop launchers
+*.desktop
+launch.sh
