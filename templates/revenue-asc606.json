@@ -1,0 +1,869 @@
+{
+  "name": "GAAP Revenue Contract Review (ASC 606) v3",
+  "description": "Comprehensive ASC 606 Revenue Recognition Contract Review Checklist",
+  "version": "3.2",
+  "sections": [
+    {
+      "id": "section-0",
+      "title": "0. Document Inventory",
+      "items": [
+        {
+          "id": "0-1-document-list",
+          "prompt": "Create an inventory of all documents provided. For each document, identify: document name/title, document type (MSA, SOW, PO, Amendment, Order Form, Side Letter, Other), effective/execution date, parties involved, and execution status (Fully Executed, Partially Executed, Draft, Unsigned).",
+          "guidance": "Look for signature pages, document headers, title blocks, date stamps, party identification sections",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "0-2-missing-documents",
+          "prompt": "What documents are referenced in the provided materials but not included? List any referenced exhibits, schedules, attachments, amendments, SOWs, POs, or other documents that are mentioned but not provided for review.",
+          "guidance": "Look for 'see Exhibit A', 'per Amendment #X', 'as defined in the MSA', references to other agreements",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "0-3-document-precedence",
+          "prompt": "What is the document precedence hierarchy for resolving conflicts? Identify which document governs if there are inconsistencies between documents (e.g., 'In case of conflict, the MSA prevails' or 'Order Form supersedes MSA').",
+          "guidance": "Look for 'order of precedence', 'in case of conflict', 'notwithstanding', 'supersedes' clauses, typically in general terms section",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "0-4-agreement-overview",
+          "prompt": "Provide a high-level agreement overview: Customer name, Vendor name, arrangement type (SaaS/License/Professional Services/Hybrid), primary products/services, contract term, commencement date, total fixed fees, and pricing model.",
+          "guidance": "Consolidate key facts from cover page, recitals, definitions, and pricing sections",
+          "output_type": "text_extraction",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "section-1",
+      "title": "1. Contract Existence and Validity (ASC 606-10-25-1)",
+      "items": [
+        {
+          "id": "1-1-approval",
+          "prompt": "Is there evidence of approval and commitment from all parties? Check for signatures, electronic acceptance, click-through agreements, or documented oral agreements. Verify signatory authority.",
+          "guidance": "Look for signature blocks, DocuSign records, countersignatures, board/management approval references, and authority clauses",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "1-2-rights-obligations",
+          "prompt": "Are each party's rights and obligations clearly identified? Include remedies for non-performance, indemnification provisions, and limitation of liability terms.",
+          "guidance": "Look for rights/obligations sections, indemnification clauses, liability caps, and remedy provisions",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "1-3-payment-terms",
+          "prompt": "What are the payment terms? Extract due dates, payment frequency, accepted methods, currency, late payment penalties, early payment discounts, and invoice requirements.",
+          "guidance": "Look for Net 30/60/90, payment schedules, currency clauses, interest provisions, invoice timing",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "1-4-commercial-substance",
+          "prompt": "Does the contract have commercial substance? Verify risk/timing/amount of cash flows expected to change, not a round-trip transaction, arm's length terms.",
+          "guidance": "Consider if the arrangement has economic purpose and will result in actual business activity",
+          "output_type": "yes_no_na",
+          "required": true
+        },
+        {
+          "id": "1-5-collectibility",
+          "prompt": "Is collectibility probable? Assess customer's ability to pay, payment history, credit terms, collateral, guarantees, and any concentration or country risk.",
+          "guidance": "Look for credit terms, parent guarantees, letters of credit, payment history references",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "1-6-contract-form",
+          "prompt": "What is the contract form? Identify if written, oral, or implied. Note master agreements, SOWs, purchase orders, order forms, click-through agreements, or side letters.",
+          "guidance": "Document the contract structure and any informal modifications or verbal commitments",
+          "output_type": "text_extraction",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "section-2",
+      "title": "2. Contract Scope and Boundaries",
+      "items": [
+        {
+          "id": "2-1-term",
+          "prompt": "What are the contract effective date and term? Extract commencement date, initial term duration, service period start/end dates, and subscription period definition.",
+          "guidance": "Look for effective date clauses, term/duration sections, service period definitions",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "2-2-renewal",
+          "prompt": "What are the renewal terms? Check for auto-renewal provisions, notice periods, renewal pricing (same, escalator, market rate), renewal duration, and opt-out requirements.",
+          "guidance": "Look for automatic renewal, evergreen clauses, renewal notice periods, price escalation terms",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "2-3-termination",
+          "prompt": "What are the termination provisions? Extract termination for convenience/cause rights, notice periods, cure periods, refund provisions, fee acceleration, wind-down obligations, and survival clauses.",
+          "guidance": "Look for termination sections, notice requirements, refund/credit terms, data return obligations",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "2-4-combination",
+          "prompt": "Should multiple contracts be combined per ASC 606-10-25-9? Check if contracts were entered near the same time, negotiated as a package, consideration depends on other contracts, or goods/services form a single obligation.",
+          "guidance": "Look for related agreements, framework agreements, bundled negotiations, cross-references between documents",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "2-5-segmentation",
+          "prompt": "Should a single contract be treated as multiple contracts? Check for distinct pricing for separable components, different terms for different deliverables, or separate funding sources.",
+          "guidance": "Look for separately priced components with independent terms",
+          "output_type": "yes_no_na",
+          "required": false
+        },
+        {
+          "id": "2-6-data-return",
+          "prompt": "What are the data return or destruction requirements upon termination? Identify data portability provisions, export formats, transition assistance, destruction certifications, and retention periods.",
+          "guidance": "Look for data handling sections, transition assistance terms, destruction certifications, GDPR compliance provisions",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "2-7-framework-agreements",
+          "prompt": "Is this a framework/master agreement with separate ordering documents? Identify how future orders are governed, pricing commitments, volume requirements, and exclusivity terms.",
+          "guidance": "Look for master agreement structures, ordering mechanisms, umbrella contract terms",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-3",
+      "title": "3. Performance Obligation Identification (ASC 606-10-25-14)",
+      "items": [
+        {
+          "id": "3-1-software",
+          "prompt": "What software and technology is promised? Identify perpetual licenses, term/subscription licenses, SaaS/cloud access, on-premise software, hybrid arrangements, mobile apps, APIs, development tools, source code access.",
+          "guidance": "Look for software license grants, SaaS terms, platform access, API documentation",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "3-2-implementation",
+          "prompt": "What implementation and setup services are included? Identify implementation, configuration, customization, development, data migration, integration, testing, go-live support, project management.",
+          "guidance": "Look for implementation SOWs, setup fees, professional services sections, milestone schedules",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "3-3-professional-services",
+          "prompt": "What professional services are included? Identify consulting, advisory, strategy, process optimization, change management, staff augmentation, managed services.",
+          "guidance": "Look for services exhibits, T&M provisions, consulting deliverables",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "3-4-training",
+          "prompt": "What training and enablement is included? Identify initial training, additional training, train-the-trainer, documentation, e-learning, certification programs.",
+          "guidance": "Look for training sections, user guides, certification references",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "3-5-support",
+          "prompt": "What support and maintenance is included? Identify support tiers/levels, support hours, response times, bug fixes, security patches, maintenance releases, unspecified updates, specified upgrades.",
+          "guidance": "Look for SLA terms, support levels (standard/premium/enterprise), PCS provisions, update commitments",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "3-6-hosting",
+          "prompt": "What hosting and infrastructure services are included? Identify hosting, data storage, bandwidth, compute resources, disaster recovery, backup, security services.",
+          "guidance": "Look for hosting terms, storage limits, DR/backup provisions, infrastructure specifications",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "3-7-content-hardware",
+          "prompt": "Are there content, data, or hardware components? Identify data feeds, content libraries, research/analytics, benchmarking, hardware sales/leases, equipment installation/maintenance.",
+          "guidance": "Look for data provisions, content licenses, hardware specifications, equipment terms",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "3-8-distinct-analysis",
+          "prompt": "For each promised good/service, is it capable of being distinct (customer can benefit alone or with readily available resources) AND distinct within the contract context (not a significant integration/modification, not highly interrelated)?",
+          "guidance": "Assess if items are sold separately, available from others, could be fulfilled independently",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "3-9-combining",
+          "prompt": "Should any promises be combined into a single performance obligation? Check for significant integration services, significant modification/customization, or highly interrelated deliverables.",
+          "guidance": "Look for integrated solutions where components can't function independently",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "3-10-series",
+          "prompt": "Do any services qualify as a series per ASC 606-10-25-14(b)? Check if distinct services are substantially the same, have the same pattern of transfer over time, and same measure of progress (e.g., standing-ready support, hosting).",
+          "guidance": "Look for recurring services like monthly hosting, ongoing support, subscription services",
+          "output_type": "yes_no_na",
+          "required": false
+        },
+        {
+          "id": "3-11-warranties",
+          "prompt": "What warranties are provided? Distinguish assurance-type (product functions as specified, standard warranty) from service-type (extended warranty, additional services, separately purchasable).",
+          "guidance": "Look for warranty sections, defect correction periods, extended warranty options",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "3-12-options",
+          "prompt": "Are there customer options that provide a material right per ASC 606-10-55-41? Check renewal options at discount, free/discounted future goods, volume discounts, loyalty credits, free periods, upgrade rights, ramp deals with below-market pricing. Compare option price to standalone selling price.",
+          "guidance": "Compare option pricing to SSP to determine if material right exists. Consider loyalty programs, credits, promotional periods, volume commitments",
+          "output_type": "text_extraction",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "section-4",
+      "title": "4. Transaction Price Determination (ASC 606-10-32-2)",
+      "items": [
+        {
+          "id": "4-1-fixed",
+          "prompt": "What is the fixed consideration? Extract base subscription fees, license fees, setup/implementation fees, activation fees, professional services fees, minimum commitments, platform fees, seat/user fees.",
+          "guidance": "Look for pricing tables, fee schedules, order forms, minimum commitment amounts",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "4-2-variable-volume",
+          "prompt": "What volume/usage-based variable consideration exists? Identify tiered pricing, usage-based fees, overage charges, per-transaction fees, per-API-call fees, storage/bandwidth overage.",
+          "guidance": "Look for usage metrics, tiered pricing tables, overage rates, consumption-based terms",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "4-3-variable-performance",
+          "prompt": "What performance-based variable consideration exists? Identify bonuses, milestone payments, success fees, gain-sharing, earn-outs, contingent fees, royalties, clawbacks, holdbacks.",
+          "guidance": "Look for incentive provisions, milestone schedules, performance metrics, contingent payment terms",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "4-4-variable-credits",
+          "prompt": "What penalties, credits, discounts, or rebates exist? Identify SLA credits, performance penalties, volume rebates, early payment discounts, promotional discounts, price concessions.",
+          "guidance": "Look for SLA terms with credit triggers, discount schedules, rebate programs",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "4-5-constraint",
+          "prompt": "For variable consideration, apply the constraint per ASC 606-10-32-11. Is it highly probable a significant reversal will not occur? Consider experience, outcome breadth, resolution timing, entity's influence.",
+          "guidance": "Document estimation method (expected value vs. most likely amount), historical data, constraint assessment",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "4-6-financing",
+          "prompt": "Is there a significant financing component per ASC 606-10-32-15? Check if payment timing exceeds one year from transfer. Does the practical expedient apply (period <= one year)?",
+          "guidance": "Look for advance payments, deferred terms, payment vs. delivery timing, interest provisions",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "4-7-noncash",
+          "prompt": "Is there non-cash consideration per ASC 606-10-32-21? Identify goods/services received, equity instruments, other non-cash items. How will fair value be measured?",
+          "guidance": "Look for barter arrangements, equity-based payments, in-kind contributions",
+          "output_type": "yes_no_na",
+          "required": false
+        },
+        {
+          "id": "4-8-payable-to-customer",
+          "prompt": "Is there consideration payable to customer per ASC 606-10-32-25? Identify cash payments, credits, slotting fees, co-op advertising, buydowns, referral fees. Is distinct good/service received?",
+          "guidance": "Look for customer rebates, marketing funds, referral commissions payable to customer",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-5",
+      "title": "5. Allocation to Performance Obligations (ASC 606-10-32-28)",
+      "items": [
+        {
+          "id": "5-1-ssp",
+          "prompt": "What standalone selling prices (SSP) are observable? Document prices when sold separately, prices to similar customers, published list prices, prices by segment/geography.",
+          "guidance": "Look for price lists, standard pricing, separately quoted amounts",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "5-2-ssp-estimation",
+          "prompt": "For unobservable SSPs, what estimation method applies? Consider adjusted market assessment, expected cost plus margin, or residual approach (only if highly variable/uncertain).",
+          "guidance": "Document basis for SSP estimation, market comparables, cost-plus calculations",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "5-3-discount-allocation",
+          "prompt": "How should discounts be allocated? Does the discount apply to entire contract (allocate proportionally) or relate to specific obligations only (allocate to those)?",
+          "guidance": "Look for bundled discounts, line-item discounts, evidence of discount attribution",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "5-4-variable-allocation",
+          "prompt": "How should variable consideration be allocated? Does variable amount relate entirely to a specific obligation or specific part of the contract?",
+          "guidance": "Match variable consideration to the performance it compensates",
+          "output_type": "text_extraction",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "section-6",
+      "title": "6. Revenue Recognition Timing (ASC 606-10-25-23)",
+      "items": [
+        {
+          "id": "6-1-over-time-criteria",
+          "prompt": "For each performance obligation, does it meet over-time criteria? Check: (1) customer simultaneously receives/consumes benefit, (2) customer controls asset as created, or (3) no alternative use + right to payment.",
+          "guidance": "Evaluate each criterion: stand-ready services, work on customer assets, customized deliverables",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "6-2-alternative-use",
+          "prompt": "For criterion 3, does the asset have no alternative use? Check contractual restrictions on redirection, practical limitations (highly customized), customer-specific design.",
+          "guidance": "Look for customization requirements, restrictions on repurposing, customer-specific specifications",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "6-3-right-to-payment",
+          "prompt": "For criterion 3, is there an enforceable right to payment for performance completed to date? Check if payment approximates selling price with reasonable margin, not just termination penalties.",
+          "guidance": "Look for termination compensation clauses, payment for work completed, cancellation terms",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "6-4-progress-measure",
+          "prompt": "For over-time recognition, what measure of progress applies? Output methods: units, milestones, surveys. Input methods: costs incurred, labor hours, time elapsed. Does it faithfully depict transfer?",
+          "guidance": "Look for milestone schedules, deliverable counts, time-based provisions",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "6-5-point-in-time",
+          "prompt": "For point-in-time obligations, what indicators determine when control transfers? Check: right to payment, legal title, physical possession, risks/rewards transferred, customer acceptance.",
+          "guidance": "Look for delivery terms, title transfer, acceptance provisions, risk of loss clauses",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "6-6-acceptance",
+          "prompt": "Are there customer acceptance provisions? Check for formal acceptance requirements, acceptance criteria, trial/evaluation periods, deemed acceptance, consequence of rejection.",
+          "guidance": "Look for acceptance sections, testing periods, UAT provisions, acceptance certificates",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "6-7-uninstalled-materials",
+          "prompt": "For construction/manufacturing contracts, how should uninstalled materials be treated? Assess if materials are customized, if control has transferred, and whether to include in progress measurement per ASC 606-10-55-21.",
+          "guidance": "Look for material procurement terms, storage provisions, title transfer for materials, job-site delivery terms",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-7",
+      "title": "7. Licensing Considerations (ASC 606-10-55-54)",
+      "items": [
+        {
+          "id": "7-1-license-classification",
+          "prompt": "For any licenses, classify as right-to-access (over time) or right-to-use (point in time). Right-to-access: entity's activities significantly affect IP, customer expects ongoing activities. Right-to-use: IP is static/functional.",
+          "guidance": "Consider if license value depends on ongoing vendor support or is standalone functional IP",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "7-2-license-types",
+          "prompt": "What types of licenses are granted? Identify software, brand/trade name, patent, trademark, copyright, franchise, media content, or technology/formula licenses.",
+          "guidance": "Look for IP grants, license schedules, permitted use definitions",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "7-3-software-specific",
+          "prompt": "For software, is it on-premise (customer takes possession, runs on own hardware - typically point-in-time) or cloud/SaaS (vendor hosts - service over time) or hybrid?",
+          "guidance": "Look for delivery method, hosting terms, installation requirements",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "7-4-royalties",
+          "prompt": "Are there sales-based or usage-based royalties per ASC 606-10-55-65? If license is sole/predominant item, recognize when later of: sale/usage occurs OR obligation satisfied. Identify fixed vs. variable payments and minimum guarantees.",
+          "guidance": "Look for royalty calculations, minimum guarantees, usage-based fees tied to customer sales, IP license terms",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "7-5-bundled-license",
+          "prompt": "Is the license bundled with other promises? Is it distinct from other goods/services? Consider if hosting is inseparable, support is essential to functionality, or updates are required.",
+          "guidance": "Assess if license can function without bundled services",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "7-6-license-term",
+          "prompt": "Is the license perpetual or term-based? For term licenses, do renewal terms create a material right? For multi-year terms with annual payments, assess financing implications.",
+          "guidance": "Look for license duration, perpetual grants, term definitions, renewal pricing",
+          "output_type": "text_extraction",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "section-8",
+      "title": "8. Contract Modifications (ASC 606-10-25-10)",
+      "items": [
+        {
+          "id": "8-1-modifications",
+          "prompt": "Are there any contract modifications? Identify changes in scope or price through amendments, change orders, waivers, extensions, oral modifications, or modifications implied by practice.",
+          "guidance": "Look for amendment documents, change orders, written/oral modifications, waiver letters",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "8-2-separate-contract",
+          "prompt": "For modifications, do they qualify as a separate contract per ASC 606-10-25-12? Both required: (1) additional distinct goods/services, AND (2) price increase reflects SSP plus adjustments.",
+          "guidance": "Compare added scope pricing to standalone selling prices",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "8-3-not-separate",
+          "prompt": "If modification is NOT a separate contract, which treatment applies? Prospective (remaining goods distinct - terminate old, create new) or Cumulative catch-up (remaining goods not distinct - adjust in period)?",
+          "guidance": "Assess if remaining deliverables are distinct from what was already transferred",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "8-4-unapproved",
+          "prompt": "Are there unapproved modifications with enforceable rights? Account based on most likely outcome and reassess when formally approved.",
+          "guidance": "Look for pending change orders, verbal agreements awaiting documentation",
+          "output_type": "yes_no_na",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-9",
+      "title": "9. Principal vs. Agent Analysis (ASC 606-10-55-36)",
+      "items": [
+        {
+          "id": "9-1-control",
+          "prompt": "For each promised good/service, does the entity obtain control before transfer to customer? Control = ability to direct use and obtain substantially all benefits.",
+          "guidance": "Assess who is responsible for fulfillment, bears inventory risk, sets prices",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "9-2-indicators",
+          "prompt": "What principal vs. agent indicators are present? Principal: primary responsibility, inventory risk, price discretion. Agent: arranges for another party, commission-based compensation.",
+          "guidance": "Look for reseller terms, pass-through arrangements, commission structures",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "9-3-arrangements",
+          "prompt": "Are there specific arrangements requiring principal/agent analysis? Check reseller arrangements, marketplace operations, consignment, drop-ship, third-party software, subcontracted services, channel partners.",
+          "guidance": "Look for third-party involvement, pass-through terms, subcontractor provisions",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-10",
+      "title": "10. Contract Costs (ASC 340-40)",
+      "items": [
+        {
+          "id": "10-1-costs-to-obtain",
+          "prompt": "What incremental costs to obtain the contract exist per ASC 340-40-25-1? Identify sales commissions, bonuses tied to obtaining, referral fees, incremental legal fees. Would not have been incurred absent the contract?",
+          "guidance": "Look for commission structures, sales incentive terms, referral programs",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "10-2-practical-expedient",
+          "prompt": "Does the practical expedient apply (amortization period would be one year or less)? If so, expense as incurred.",
+          "guidance": "Compare expected customer relationship period to one year threshold",
+          "output_type": "yes_no_na",
+          "required": true
+        },
+        {
+          "id": "10-3-costs-to-fulfill",
+          "prompt": "What costs to fulfill the contract exist per ASC 340-40-25-5? Identify direct labor, materials, allocated overhead, setup/mobilization costs, design/engineering costs. Must relate directly, enhance resources, be recoverable.",
+          "guidance": "Look for setup fees, implementation costs, pre-contract development",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "10-4-amortization",
+          "prompt": "For capitalized costs, what is the amortization period and method? Must be systematic, consistent with transfer pattern. Include anticipated renewals?",
+          "guidance": "Consider contract term, expected renewals, pattern of benefit delivery",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "10-5-impairment",
+          "prompt": "For capitalized contract costs, assess impairment per ASC 340-40-35-3. Is the carrying amount greater than remaining consideration less direct costs? Consider customer creditworthiness changes, contract modifications, market conditions.",
+          "guidance": "Compare asset carrying value to expected future benefit, assess impairment indicators",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-11",
+      "title": "11. Contract Balances",
+      "items": [
+        {
+          "id": "11-1-contract-asset",
+          "prompt": "Will a contract asset arise? Right to consideration conditional on future performance (entity performed but not yet entitled to bill). Distinguish from unbilled receivable (only passage of time before payment).",
+          "guidance": "Look for billing milestones that lag performance, conditional billing terms",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "11-2-contract-liability",
+          "prompt": "Will a contract liability (deferred revenue) arise? Customer has paid or payment is due before performance. Identify advance payments, prepaid subscriptions, deposits.",
+          "guidance": "Look for prepayment terms, annual billing in advance, deposit requirements",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "11-3-presentation",
+          "prompt": "What presentation considerations apply? Net contract asset or liability per contract. Classify current vs. non-current based on expected timing.",
+          "guidance": "Consider billing schedule, performance timing, balance sheet classification",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-12",
+      "title": "12. Specific Transaction Types",
+      "items": [
+        {
+          "id": "12-1-returns",
+          "prompt": "Are there right of return provisions per ASC 606-10-55-22? Identify return period, refund vs. exchange rights, restocking fees. Constrain variable consideration for expected returns.",
+          "guidance": "Look for return policies, refund terms, exchange provisions",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "12-2-repurchase",
+          "prompt": "Are there repurchase agreements per ASC 606-10-55-66? Check forward/call options (entity's right to repurchase) or put options (customer's right to require repurchase). May be financing or lease.",
+          "guidance": "Look for buyback provisions, repurchase rights, put/call options",
+          "output_type": "yes_no_na",
+          "required": false
+        },
+        {
+          "id": "12-3-consignment",
+          "prompt": "Is this a consignment arrangement? Product delivered but control not transferred. Entity can require return or direct sale. Customer cannot sell or pledge goods.",
+          "guidance": "Look for consignment terms, title retention, control indicators",
+          "output_type": "yes_no_na",
+          "required": false
+        },
+        {
+          "id": "12-4-bill-and-hold",
+          "prompt": "Is this a bill-and-hold arrangement per ASC 606-10-55-81? Check: substantive customer-requested reason, product identified as customer's, ready for transfer, entity cannot use elsewhere.",
+          "guidance": "Look for storage arrangements, customer-requested delayed shipment",
+          "output_type": "yes_no_na",
+          "required": false
+        },
+        {
+          "id": "12-5-upfront-fees",
+          "prompt": "Are there upfront non-refundable fees (setup, activation, initiation)? Do they relate to transfer of distinct good/service or are they administrative activities to allocate elsewhere?",
+          "guidance": "Look for setup fees, activation charges, one-time fees at contract start",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "12-6-breakage",
+          "prompt": "Is there breakage per ASC 606-10-55-46? Prepaid amounts customer may not use (gift cards, credits). Is entity entitled to breakage? Recognize proportionally or when rights expire.",
+          "guidance": "Look for prepaid credits, unused allocations, expiration terms",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-13",
+      "title": "13. Special Industries and Arrangements",
+      "items": [
+        {
+          "id": "13-1-software-license-vs-service",
+          "prompt": "For software/technology arrangements, determine if license or service. License: customer takes possession, runs on own hardware. Service: vendor hosts, customer accesses remotely. Consider hybrid arrangements.",
+          "guidance": "Look for delivery mechanism, hosting responsibilities, customer access method",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "13-2-implementation",
+          "prompt": "For implementation services, are they distinct from software/service? Check for significant customization, modification, or integration that creates a combined obligation.",
+          "guidance": "Assess if implementation is essential to functionality or separately valuable",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "13-3-pcs",
+          "prompt": "For post-contract support (PCS), is it included in subscription, separately priced, or essential to functionality? Distinguish specified updates from when-and-if upgrades.",
+          "guidance": "Look for support terms, update commitments, upgrade rights",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "13-4-professional-services-pricing",
+          "prompt": "For professional services, what is the pricing model? Fixed fee (progress measurement needed), T&M (practical expedient if invoice = value), or retainer (breakage analysis if unused)?",
+          "guidance": "Look for billing model, milestone payments, hourly rates, retainer terms",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "13-5-loss-contracts",
+          "prompt": "For construction or long-term contracts, assess if a loss is expected. If total estimated costs exceed total expected revenue, recognize the full loss immediately. Document cost estimates and assumptions.",
+          "guidance": "Look for cost estimates, budget overruns, change orders, escalation clauses, contingency provisions",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-14",
+      "title": "14. Related Party Considerations",
+      "items": [
+        {
+          "id": "14-1-identification",
+          "prompt": "Are there related parties involved? Identify affiliates, subsidiaries, joint ventures, officers/directors, key employees, family members, entities under common control, major shareholders.",
+          "guidance": "Look for party names, ownership disclosures, affiliate references",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "14-2-assessment",
+          "prompt": "For related party transactions, assess: arm's length terms, fair value of consideration, commercial substance. Consider intercompany agreements and transfer pricing.",
+          "guidance": "Compare terms to third-party transactions, assess economic substance",
+          "output_type": "text_extraction",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "section-15",
+      "title": "15. Presentation and Disclosure Requirements",
+      "items": [
+        {
+          "id": "15-1-disaggregation",
+          "prompt": "What disaggregation categories apply per ASC 606-10-50-5? Consider nature of goods/services, geography, market/customer type, contract type, timing of transfer, sales channel.",
+          "guidance": "Identify revenue streams, geographic regions, customer segments, timing patterns",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "15-2-remaining-obligations",
+          "prompt": "What remaining performance obligations exist per ASC 606-10-50-13? Document aggregate transaction price allocated to unsatisfied obligations and expected timing. Note practical expedients used.",
+          "guidance": "Identify unfulfilled commitments, expected recognition timeline",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "15-3-significant-judgments",
+          "prompt": "What significant judgments were made per ASC 606-10-50-17? Document judgments about timing of satisfaction, transaction price determination, allocation methods and inputs.",
+          "guidance": "Identify key estimates, assumptions, methodologies requiring disclosure",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "15-4-contract-cost-disclosures",
+          "prompt": "What contract cost asset disclosures are required per ASC 340-40-50? Document closing balances, amortization recognized, impairment losses, amortization method, and nature of assets by category.",
+          "guidance": "Identify capitalized contract costs requiring disclosure, amortization methods used",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-16",
+      "title": "16. SaaS and Subscription Business Considerations",
+      "items": [
+        {
+          "id": "16-1-structure",
+          "prompt": "What is the subscription structure? Identify billing frequency (monthly/annual), payment timing (advance/arrears), tiers/levels, seat-based vs. usage-based pricing, hybrid models.",
+          "guidance": "Look for subscription terms, billing schedules, pricing tiers",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "16-2-mid-period-changes",
+          "prompt": "How are mid-period changes handled? Check upgrade/downgrade terms, proration methodology, credits for downgrades, revenue recognition impact.",
+          "guidance": "Look for change provisions, proration rules, credit policies",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "16-3-ramp-deals",
+          "prompt": "Are there ramp deals with increasing fees over time or below-market initial pricing? Analyze for material right. Consider straight-line vs. pattern recognition.",
+          "guidance": "Look for introductory pricing, ramping fee schedules, promotional periods",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "16-4-true-ups",
+          "prompt": "Are there true-up provisions for over/under usage? Identify annual true-up timing, estimation requirements during period, variable consideration treatment.",
+          "guidance": "Look for usage reconciliation, annual adjustment provisions",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "16-5-sla",
+          "prompt": "What service level agreements exist? Identify uptime commitments, response times, performance thresholds, credit triggers/amounts, historical performance. Apply variable consideration constraint.",
+          "guidance": "Look for SLA exhibits, uptime guarantees, credit calculations",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "16-6-mfn",
+          "prompt": "Are there most favored nation (MFN) clauses? Identify price protection triggers and impact on transaction price as variable consideration.",
+          "guidance": "Look for price protection, MFN provisions, competitive pricing clauses",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-17",
+      "title": "17. Red Flags and Risk Indicators",
+      "items": [
+        {
+          "id": "17-1-collectibility",
+          "prompt": "Are there collectibility concerns? Flag: new customer with no history, apparent financial distress, unusual payment terms, enforcement challenges, industry decline, concentration risk.",
+          "guidance": "Assess customer credit indicators, industry conditions, payment term anomalies",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "17-2-unusual-terms",
+          "prompt": "Are there unusual contract terms? Flag: payment terms beyond industry norm, significant upfront payments, one-sided termination, broad acceptance criteria, unlimited usage for fixed fee, pricing anomalies.",
+          "guidance": "Compare terms to industry standards, look for unusual provisions",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "17-3-side-agreements",
+          "prompt": "Is there evidence of side agreements or oral modifications? Check sales communications, customer correspondence indicating different understanding, verbal commitments.",
+          "guidance": "Look for informal arrangements, email side deals, verbal promises",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "17-4-round-trip",
+          "prompt": "Are there round-trip or related party concerns? Flag: circular cash flows, lack of economic substance, related party involvement, no clear business purpose, period-end transactions.",
+          "guidance": "Assess transaction substance, related party involvement, timing",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "17-5-channel",
+          "prompt": "For channel arrangements, assess: sell-through vs. sell-in, return/rotation rights, distributor/reseller/agent determination, price protection, inventory levels.",
+          "guidance": "Look for channel terms, inventory provisions, return rights",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "17-6-timing",
+          "prompt": "Are there revenue timing concerns? Flag: significant year-end transactions, unclear acceptance, return rights, bill-and-hold, percentage of completion estimates, milestone timing near period-end.",
+          "guidance": "Assess transaction timing, cutoff issues, estimation risks",
+          "output_type": "text_extraction",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "section-18",
+      "title": "18. Documentation Requirements",
+      "items": [
+        {
+          "id": "18-1-evidence",
+          "prompt": "What documentation should be retained? Identify: executed contract, amendments, POs, approval documentation, SSP analysis, allocation calculations, variable consideration estimates, judgment memos, collectibility assessment.",
+          "guidance": "Inventory available documentation, identify gaps",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "18-2-triggers",
+          "prompt": "What triggers would require review updates? Identify: modifications, significant estimate changes, customer creditworthiness changes, new fact patterns, audit inquiries.",
+          "guidance": "Note conditions requiring reassessment",
+          "output_type": "text_extraction",
+          "required": true
+        },
+        {
+          "id": "18-3-periodic-review",
+          "prompt": "What is the required periodic review frequency? Establish quarterly/annual reassessment schedule for variable consideration estimates, SSP updates, collectibility assessment, and progress measurements.",
+          "guidance": "Document review cadence, responsible parties, escalation procedures",
+          "output_type": "text_extraction",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "section-19",
+      "title": "19. Emerging Issues and Complexity",
+      "items": [
+        {
+          "id": "19-1-bundled-hardware",
+          "prompt": "For bundled hardware and software, how should transaction price be allocated? Consider timing differences (hardware at delivery, software over term). Is hardware a lease component?",
+          "guidance": "Look for hardware deliverables, mixed timing patterns",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "19-2-consumption",
+          "prompt": "For usage-based/consumption models, what estimation challenges exist? Consider minimum commitments, overage pricing, committed use discounts, variable consideration constraint.",
+          "guidance": "Look for consumption metrics, usage estimates, commitment levels",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "19-3-success-fees",
+          "prompt": "For success-based fees, assess probability of achievement, constraint on variable consideration, timing of resolution, historical success rates.",
+          "guidance": "Look for contingent success payments, achievement criteria",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "19-4-multi-year-pricing",
+          "prompt": "For multi-year contracts with changing prices, assess: inflation adjustments, market-based escalators, CPI/index changes, annual increases. Analyze each year for material rights.",
+          "guidance": "Look for price escalation clauses, annual adjustment formulas",
+          "output_type": "text_extraction",
+          "required": false
+        },
+        {
+          "id": "19-5-crypto",
+          "prompt": "Is there cryptocurrency or digital asset consideration? Determine fair value measurement approach, measurement date, volatility considerations.",
+          "guidance": "Look for digital asset payments, crypto terms",
+          "output_type": "yes_no_na",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

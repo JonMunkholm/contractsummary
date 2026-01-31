@@ -1,0 +1,24 @@
+# Credentials and secrets
+config.json
+project-*.json
+*.pem
+*.key
+service-account*.json
+
+# Build artifacts
+contractsummary
+contractsummary.exe
+/dist/
+
+# Dependencies
+frontend/node_modules/
+
+# IDE and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Claude Code local settings
+.claude/settings.local.json

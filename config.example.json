@@ -1,0 +1,20 @@
+{
+  "_comment": "LLM Provider Cascade: Vertex AI -> Anthropic API -> OpenAI API",
+
+  "vertex_project": "YOUR_GCP_PROJECT_ID",
+  "vertex_region": "us-east5",
+  "credentials_file": "your-service-account-key.json",
+
+  "anthropic_api_key": "",
+  "openai_api_key": "",
+
+  "model": "claude-sonnet-4-20250514",
+  "vertex_model": "claude-sonnet-4@20250514",
+  "openai_model": "gpt-4o",
+
+  "default_template": "revenue-asc606",
+  "max_upload_mb": 100,
+  "max_pages_total": 500,
+
+  "enable_profiling": false
+}
